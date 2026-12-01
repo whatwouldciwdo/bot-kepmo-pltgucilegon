@@ -1,0 +1,11 @@
+Gas Sales Report 29 Nov 2026
+
+Total Volume Daily : 5.369 MMSCF
+Cumulative Volume Monthly : 175.934 MMSCF
+
+Total Energy Daily : 6.424 BBTU / 6,424 MMBTU
+Cumulative Energy Monthly : 210.030 BBTU
+*Average Energy Until 29 Nov 2026 : 7.242 BBTUD*
+
+Average GHV : 1,195.96 BTU/SCF
+Linepack : 726 psig

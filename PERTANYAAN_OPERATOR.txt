@@ -1,0 +1,56 @@
+PERTANYAAN UNTUK OPERATOR - REKAP GAS KEPMO
+(Contoh angka diambil dari file Laporan Gas KEPMO tanggal 24 Nov 2026)
+
+
+A. PEMBAGIAN REALISASI PGN
+
+1. Pada 24 Nov, realisasi PGN 34,106 bbtud dengan nominasi Swap 32 + Stok 3. Di rekap tertulis Real Swap 32,000 dan Real Stok 2,106. Apakah aturannya Swap dipenuhi dulu sesuai nominasi, lalu sisanya dihitung sebagai Stok?
+
+2. Bagaimana pembagiannya bila realisasi lebih kecil dari nominasi Swap? (contoh: realisasi 30, nominasi Swap 32)
+
+3. Bagaimana bila realisasi lebih besar dari total nominasi? (contoh: realisasi 37, total nominasi 35) Kelebihannya dicatat ke mana?
+
+4. Kapan GSA ikut dihitung (saat nominasi GSA lebih dari 0)? Urutannya GSA, Swap, lalu Stok, atau lain?
+
+5. Di sheet PGN ada kolom I tanpa judul, isinya realisasi PGN dikurangi nominasi Stok (= 31,106). Kolom ini untuk apa dan apakah masih dipakai?
+
+
+B. NOMINASI DAN STOK
+
+6. Angka nominasi harian GSA, Swap, dan Stok (Sheet1) didapat dari mana (email, WhatsApp, atau sistem lain)? Jam berapa biasanya sudah tersedia?
+
+7. Apakah nominasi bisa berubah (renominasi) setelah diinput? Kalau berubah, angka mana yang dipakai di rekap?
+
+8. Apakah angka "Max" pada pesan nominasi PGN selalu sama dengan total nominasi di Sheet1? (contoh: 35)
+
+9. Angka "Stock PLN EPI yang tersedia" (contoh: 31,470 bbtu) didapat dari mana dan seberapa sering diperbarui?
+
+
+C. ANGKA KUMULATIF BULANAN
+
+10. Kumulatif Swap (contoh: Nom 647,000 / Real 621,881 bbtu) dan kumulatif GSA dihitung dengan menjumlahkan angka harian sejak tanggal 1, atau diambil dari laporan pihak lain?
+
+11. Kalau dijumlahkan sendiri, apakah periodenya per bulan kalender (tanggal 1 sampai akhir bulan)?
+
+12. Bila angka hari sebelumnya dikoreksi, apakah kumulatifnya ikut dihitung ulang?
+
+
+D. ISI REKAP
+
+13. Rekap di Sheet3 juga memuat blok UBP Priok dan stok BBM / Energy Primer (dalam liter). Apakah kedua blok ini ikut dibuat oleh bot, atau cukup bagian gas UBP Cilegon (PGN dan PHE)?
+
+14. Kalau ikut, dari mana sumber datanya?
+
+15. Siapa yang menyetujui rekap sebelum dikirim? Rekap dikirim ke grup atau nomor mana, dan jam berapa?
+
+
+E. DATA PEMBANDING
+
+16. Mohon kirimkan rekap manual yang sudah final beserta pesan asli PGN dan PHE untuk tanggal yang sama, minimal 2-3 hari (misalnya 28-30 Nov 2026). Data ini dipakai untuk mencocokkan hasil bot dengan rekap manual.
+
+17. Berapa angka di belakang koma yang dipakai untuk menyatakan hasil bot "sama" dengan rekap manual? (contoh: 3 desimal)
+
+18. Apa yang dilakukan bila supplier terlambat atau tidak melapor: rekap ditunda, atau dikirim dengan keterangan?
+
+
+Terima kasih.

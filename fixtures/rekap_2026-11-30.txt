@@ -1,0 +1,37 @@
+*Laporan Pemakaian Gas PT PLN INDONESIA POWER UBP CILEGON*
+Senin, 30 November 2026
+----‐--------------
+~GSA PGN :
+Nom PGN/ Real PGN/ TOP PGN :
+0 bbtud/ 0 bbtud / 0 bbtud
+~SWAP LNG
+Nom SWAP LNG / Real SWAP LNG
+29.000 bbtud / 28.287 bbtud
+~STOCK PLN EPI
+Nominasi Stock / Real Stock
+0.000 bbtud / 0 bbtud
+Stock PLN EPI yang tersedia
+23.986 bbtu (30/11/2026) 
+----‐--------------
+Total (Swap + Stock PLN EPI) : 28.287 bbtu
+Rata² GHV : 1073.744 btu/scf
+----‐--------------
+KUMULATIF
+~ Nom kum GSA PGN / Real kum GSA PGN / TOP kum GSA PGN :
+0 bbtu/ 0 bbtu/ 0 bbtu
+~Nom Kum Swap LNG/Real Kum Swap LNG :
+832.000 bbtu / 816.716 bbtu
+----‐--------------
+PHE OSES :
+Daily : 7.396 bbtud
+Flow : 6.199 mmscf
+Total : 217.426 bbtu
+Rerata Bulanan : 7.248 bbtu
+Linepack : 730.5 Psig
+----‐--------------
+Keterangan : Jumlah Stock menyesuaikan Atribusi dari PGN
+----‐--------------
+Terimakasih.
+
+*Energy Primer*
+*UBP CILEGON*

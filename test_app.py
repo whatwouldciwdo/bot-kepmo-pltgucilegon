@@ -1,0 +1,156 @@
+"""Uji logika webhook -> parser -> versi laporan dan pratinjau rekap tanpa PostgreSQL.
+
+FakeDB hanya meniru query yang dipakai store.py; uji SQL sebenarnya tetap lewat smoke.ps1.
+"""
+import os
+import unittest
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+from unittest import mock
+
+from fastapi import HTTPException
+
+import main
+from store import process_message
+
+FIX = Path(__file__).parent / 'fixtures'
+
+
+def read(name):
+    return (FIX / name).read_text(encoding='utf-8')
+
+
+class Result:
+    def __init__(self, rows):
+        self.rows = rows
+
+    def fetchone(self):
+        return self.rows[0] if self.rows else None
+
+    def fetchall(self):
+        return self.rows
+
+
+class FakeDB:
+    def __init__(self):
+        self.reports, self.messages = [], {}
+
+    def execute(self, sql, params=()):
+        sql = ' '.join(sql.split())
+        if sql.startswith('SELECT pg_advisory_xact_lock'):
+            return Result([])
+        if sql.startswith('UPDATE gasbot_messages'):
+            status, report_id, error, mid = params
+            self.messages[mid] = dict(status=status, report_id=report_id, parse_error=error)
+            return Result([])
+        if sql.startswith('SELECT id, version, metrics, nomination_revision FROM gasbot_reports'):
+            sup, day = params
+            return Result([r for r in self.reports if (r['supplier'], r['report_date']) == (sup, day) and r['is_active']])
+        if sql.startswith('UPDATE gasbot_reports SET is_active=false'):
+            next(r for r in self.reports if r['id'] == params[0])['is_active'] = False
+            return Result([])
+        if sql.startswith('INSERT INTO gasbot_reports'):
+            sup, day, version, metrics, rev, mid = params
+            row = dict(id=len(self.reports) + 1, supplier=sup, report_date=day, version=version,
+                       metrics=metrics.obj, nomination_revision=rev, is_active=True)
+            self.reports.append(row)
+            return Result([row])
+        raise AssertionError(f'Query tidak dikenal: {sql}')
+
+
+class ProcessMessageTest(unittest.TestCase):
+    def setUp(self):
+        self.db = FakeDB()
+
+    def test_versioning(self):
+        body = read('pgn_2026-11-29.txt')
+        self.assertEqual(process_message(self.db, 1, body), {'status': 'diproses', 'report_id': 1, 'version': 1})
+        # Pesan sama diteruskan ulang: tidak membuat versi baru.
+        self.assertEqual(process_message(self.db, 2, body)['status'], 'sama_dengan_aktif')
+        # Revisi angka: versi 2 aktif, versi 1 tetap ada sebagai riwayat.
+        out = process_message(self.db, 3, body.replace('27.890002', '27.900000'))
+        self.assertEqual((out['status'], out['version']), ('diproses', 2))
+        self.assertEqual([r['is_active'] for r in self.db.reports], [False, True])
+        self.assertEqual(self.db.messages[3]['report_id'], 2)
+
+    def test_p3bs_versioning(self):
+        body = read('p3bs_2026-11-29.txt')
+        out1 = process_message(self.db, 10, body)
+        self.assertEqual((out1['status'], out1['version']), ('diproses', 1))
+        # Renominasi pada tanggal sama -> versi 2 aktif
+        out2 = process_message(self.db, 11, body.replace('Nominasi PGN 29 November 2026', 'Re-Nominasi PGN 29 November 2026(1)').replace('CL : GSA 0 + swap 29 + stok 0', 'CL : GSA 0 + swap 27 + stok 2'))
+        self.assertEqual((out2['status'], out2['version']), ('diproses', 2))
+        self.assertEqual(self.db.reports[-1]['supplier'], 'P3BS')
+        self.assertEqual(self.db.reports[-1]['nomination_revision'], 1)
+
+    def test_non_report_and_invalid(self):
+        self.assertEqual(process_message(self.db, 1, 'Selamat pagi')['status'], 'bukan_laporan')
+        self.assertEqual(process_message(self.db, 2, None)['status'], 'bukan_laporan')
+        out = process_message(self.db, 3, read('pgn_2026-11-28.txt'))  # angka 760,539263000
+        self.assertEqual(out['status'], 'perlu_cek')
+        self.assertTrue(self.db.messages[3]['parse_error'])
+        self.assertEqual(self.db.reports, [])
+
+
+class WebhookFilterTest(unittest.TestCase):
+    def test_sender_not_allowed_is_ignored_without_db(self):
+        event = {'event': 'message', 'session': 's', 'payload': {'id': 'x', 'from': 'lain@g.us', 'body': 'hai'}}
+        with mock.patch.dict(os.environ, {'GASBOT_ALLOWED_CHATS': 'pgn@g.us, phe@g.us'}), \
+                mock.patch.object(main, 'connect', side_effect=AssertionError('DB tidak boleh dipakai')):
+            self.assertEqual(main.receive(event), {'result': 'ignored'})
+
+
+class RecapPreviewTest(unittest.TestCase):
+    def request(self, **kw):
+        base = dict(pgn_body=read('pgn_2026-11-30.txt'), phe_body=read('phe_2026-11-30.txt'),
+                    nomination={'swap': '29'}, stock_available='23.986', nom_cum_swap='832')
+        return main.RecapRequest(**{**base, **kw})
+
+    def test_from_text(self):
+        out = main.recap_preview(self.request())
+        self.assertIn('29.000 bbtud / 28.288 bbtud', out['text'])
+        self.assertEqual(out['warnings'], [])
+
+    def test_from_p3bs_and_prev_stock(self):
+        req = main.RecapRequest(
+            pgn_body=read('pgn_2026-11-30.txt'),
+            phe_body=read('phe_2026-11-30.txt'),
+            p3bs_body=read('p3bs_2026-11-30.txt'),
+            prev_stock_available=Decimal('27.077'),
+            nom_cum_swap=Decimal(832),
+        )
+        out = main.recap_preview(req)
+        # 27.077 + (29 - 28.287548) = 27.789452 -> 27.789
+        self.assertIn('27.789 bbtu (30/11/2026)', out['text'])
+        self.assertEqual(out['sources']['P3BS'], 'teks')
+
+    def test_from_database(self):
+        found = {s: dict(id=i, version=1, supplier=s, report_date='2026-11-30',
+                         metrics=main.parse_report(read(f'{s.lower()}_2026-11-30.txt'))['metrics'])
+                 for i, s in enumerate(('PGN', 'PHE'), 1)}
+        with mock.patch.object(main, 'connect', mock.MagicMock()), \
+                mock.patch.object(main, 'active_reports', return_value=found):
+            out = main.recap_preview(self.request(pgn_body=None, phe_body=None, report_date=date(2026, 11, 30)))
+        self.assertEqual(out['text'], main.build_recap(found['PGN'], found['PHE'],
+                         main.Nomination(Decimal(0), Decimal(29), Decimal(0)), Decimal('23.986'), Decimal(832))[0])
+        self.assertEqual(out['sources']['PGN'], {'report_id': 1, 'version': 1})
+
+    def test_missing_report_and_bad_input(self):
+        with mock.patch.object(main, 'connect', mock.MagicMock()), \
+                mock.patch.object(main, 'active_reports', return_value={}):
+            with self.assertRaises(HTTPException) as ctx:
+                main.recap_preview(self.request(pgn_body=None, phe_body=None, report_date=date(2026, 11, 30)))
+        self.assertEqual(ctx.exception.status_code, 409)
+        with self.assertRaises(HTTPException) as ctx:
+            main.recap_preview(self.request(nomination={'swap': '30'}))  # Max PGN 29
+        self.assertEqual(ctx.exception.status_code, 422)
+
+    def test_preview_page(self):
+        html = main.preview_page()
+        self.assertIn('/recap/preview', html)
+        self.assertIn('X-API-Key', html)
+
+
+if __name__ == '__main__':
+    unittest.main()

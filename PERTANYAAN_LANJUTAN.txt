@@ -1,0 +1,60 @@
+PERTANYAAN LANJUTAN UNTUK OPERATOR - REKAP GAS KEPMO
+(Berdasarkan jawaban sebelumnya dan contoh laporan 28-30 Nov 2026)
+
+
+A. STOK PLN EPI
+
+1. "Stock PLN EPI yang tersedia" naik 0,060 bbtu setiap hari (23,866 -> 23,926 -> 23,986), padahal Real Stok 0. Dari mana tambahan 0,060 tersebut? Apakah dari atribusi PGN? Kalau ya, angkanya diterima lewat pesan apa?
+
+2. Berapa saldo stok terakhir yang dipakai sebagai angka awal saat bot mulai berjalan, dan per tanggal berapa?
+
+3. Rumus harian stok apakah: Stok hari ini = Stok kemarin - Real Stok hari ini + tambahan atribusi? Mohon koreksi bila salah.
+
+
+B. NOMINASI DARI GRUP P3BS
+
+4. Mohon kirimkan 2-3 contoh pesan nominasi dari grup P3BS (bot nominasi), termasuk contoh pesan renominasi.
+
+5. Di contoh, Nominasi Swap selalu sama dengan "Max" pada pesan PGN. Bila pesan P3BS dan angka Max PGN berbeda, angka mana yang dipakai?
+
+6. Untuk Nom Kum Swap (contoh: 774 pada 28 Nov), berapa total nominasi 1-27 Nov? Bot perlu angka awal ini bila mulai berjalan di tengah bulan.
+
+
+C. PEMBULATAN
+
+7. Di rekap manual, angka PGN tampak dipotong, bukan dibulatkan. Contoh: 28,287548 ditulis 28,287 (bukan 28,288), dan 816.716,813 ditulis 816,716. Apakah aturannya memang dipotong 3 angka di belakang koma?
+
+
+D. GSA PGN
+
+8. Bila nominasi GSA lebih dari 0, bagaimana menghitung "TOP PGN" dan "TOP kum GSA PGN"?
+
+
+E. WAKTU DAN PENGIRIMAN
+
+9. Rekap yang dikirim jam 04.00 tanggal 1 Des berisi data tanggal berapa: 30 Nov (H-1) atau tanggal lain?
+
+10. Jam berapa biasanya pesan PGN, PHE, dan P3BS untuk tanggal tersebut sudah masuk?
+
+11. Bila jam 04.00 data belum lengkap dan rekap ditunda: apakah bot langsung mengirim begitu data lengkap, atau menunggu persetujuan operator? Apakah operator perlu diberi tahu data apa yang belum masuk?
+
+12. Siapa yang menyetujui rekap sebelum dikirim, atau apakah bot boleh langsung mengirim tanpa persetujuan?
+
+13. Nama grup WA tujuan rekap, dan nama grup sumber (PGN, PHE, P3BS)? Apakah ada grup uji untuk masa percobaan?
+
+14. Pada contoh, hari Minggu ditulis "Ahad" di rekap gas tetapi "Minggu" di laporan HSD. Mana yang dipakai?
+
+
+F. PESAN SALAH ATAU REVISI
+
+15. Pada pesan PGN 28 Nov tertulis "760,539263000" (titik desimal hilang). Bila bot menemukan angka seperti ini, apakah bot cukup memberi tahu operator, atau boleh membalas di grup supplier untuk meminta koreksi?
+
+16. Selain "Rev1." pada baris nominasi, bagaimana bentuk revisi dari PGN atau PHE untuk angka pemakaian? Apakah pesan lama diedit di WhatsApp atau dikirim pesan baru?
+
+
+G. HSD (FASE BERIKUTNYA)
+
+17. Mohon contoh pesan masukan HSD dari grup KEPMO NIAGA (yang dipakai untuk menyusun laporan HSD).
+
+
+Terima kasih.

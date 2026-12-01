@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GASBOT — Pratinjau Rekap Gas</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 820px; margin: 24px auto; padding: 0 16px; color: #1f2937; }
+  h1 { font-size: 1.35rem; margin-bottom: 4px; }
+  p.note { color: #4b5563; font-size: .9rem; margin-top: 0; }
+  label { display: block; font-size: .85rem; font-weight: 600; margin: 10px 0 4px; }
+  input, textarea, select, button { font: inherit; }
+  input, textarea, select { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; }
+  textarea { min-height: 120px; font-family: ui-monospace, monospace; font-size: .85rem; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .actions { display: flex; gap: 10px; margin-top: 14px; }
+  button { padding: 9px 16px; border: 0; border-radius: 6px; cursor: pointer; background: #1d4ed8; color: #fff; font-weight: 600; }
+  button.sec { background: #e5e7eb; color: #111827; }
+  .msg { margin-top: 14px; padding: 10px 12px; border-radius: 6px; display: none; }
+  .err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  .warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+  pre { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 14px; white-space: pre-wrap; display: none; }
+</style>
+</head>
+<body>
+<h1>GASBOT — Pratinjau Rekap Gas UBP Cilegon</h1>
+<p class="note">Hanya untuk pratinjau; tidak mengirim ke WhatsApp.</p>
+
+<label for="key">Kunci Akses (X-API-Key)</label>
+<input id="key" type="password" placeholder="Masukkan GASBOT_KEY">
+
+<label for="mode">Sumber Laporan</label>
+<select id="mode">
+  <option value="text">Tempel pesan PGN &amp; PHE</option>
+  <option value="db">Versi aktif di database (per tanggal)</option>
+</select>
+
+<div id="textInputs">
+  <label for="pgn">Pesan PGN</label>
+  <textarea id="pgn" placeholder="Tempel pesan WhatsApp PGN di sini..."></textarea>
+  <label for="phe">Pesan PHE</label>
+  <textarea id="phe" placeholder="Tempel pesan WhatsApp PHE di sini..."></textarea>
+</div>
+
+<div id="dbInputs" style="display:none">
+  <label for="rdate">Tanggal Laporan</label>
+  <input id="rdate" type="date">
+</div>
+
+<div class="row">
+  <div><label for="swap">Nom Swap (bbtud)</label><input id="swap" value="29"></div>
+  <div><label for="gsa">Nom GSA (bbtud)</label><input id="gsa" value="0"></div>
+  <div><label for="stock">Nom Stok (bbtud)</label><input id="stock" value="0"></div>
+</div>
+<div class="row">
+  <div><label for="avail">Stok PLN EPI Tersedia (bbtu)</label><input id="avail" placeholder="mis. 23.986"></div>
+  <div><label for="cum">Nom Kum Swap (bbtu)</label><input id="cum" placeholder="mis. 832"></div>
+</div>
+
+<div class="actions">
+  <button id="run" type="button">Susun Rekap</button>
+  <button id="copy" class="sec" type="button" style="display:none">Salin Teks</button>
+</div>
+
+<div id="err" class="msg err"></div>
+<div id="warn" class="msg warn"></div>
+<pre id="out"></pre>
+
+<script>
+const $ = id => document.getElementById(id);
+$('mode').onchange = () => {
+  const isDb = $('mode').value === 'db';
+  $('textInputs').style.display = isDb ? 'none' : 'block';
+  $('dbInputs').style.display = isDb ? 'block' : 'none';
+};
+$('run').onclick = async () => {
+  $('err').style.display = $('warn').style.display = $('out').style.display = $('copy').style.display = 'none';
+  const body = {
+    nomination: { gsa: $('gsa').value, swap: $('swap').value, stock: $('stock').value },
+    stock_available: $('avail').value,
+    nom_cum_swap: $('cum').value
+  };
+  if ($('mode').value === 'db') {
+    body.report_date = $('rdate').value || null;
+  } else {
+    body.pgn_body = $('pgn').value;
+    body.phe_body = $('phe').value;
+  }
+  try {
+    const res = await fetch('/recap/preview', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-API-Key': $('key').value },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      $('err').textContent = typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail);
+      $('err').style.display = 'block';
+      return;
+    }
+    if (data.warnings && data.warnings.length) {
+      $('warn').textContent = 'Peringatan: ' + data.warnings.join('; ');
+      $('warn').style.display = 'block';
+    }
+    $('out').textContent = data.text;
+    $('out').style.display = 'block';
+    $('copy').style.display = 'inline-block';
+  } catch (e) {
+    $('err').textContent = 'Gagal menghubungi server: ' + e.message;
+    $('err').style.display = 'block';
+  }
+};
+$('copy').onclick = () => navigator.clipboard.writeText($('out').textContent);
+</script>
+</body>
+</html>

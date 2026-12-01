@@ -1,0 +1,11 @@
+*Data Pemakaian Gas IP PLTGU Cilegon* 
+*Tgl 29/11/2026*
+*26.266133* mmscf/d 
+*27.890002* bbtu/d
+*743,773.35784* m³
+Rata² GHV : *1061.818* BTU/SCF
+*Akumulasi Bulanan Energy :* 
+ *788,429.265000* MMBTU
+*Pengajuan Nominasi IP Cilegon*
+Min *00.00* bbtud
+Max *29.00* bbtud

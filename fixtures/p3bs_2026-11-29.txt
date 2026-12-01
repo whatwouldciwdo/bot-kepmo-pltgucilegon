@@ -1,0 +1,6 @@
+Nominasi PGN 29 November 2026
+MTW : GSA 0 + LNG 42 + stok 5
+CL : GSA 0 + swap 29 + stok 0
+MK :  GSA 0 + swap 0 + Stok 0
+TP :  GSA 0 + Swap 21+ Stok 0
+ Total : GSA 0 + LNG  42 + Swap 50 + stok MTW  5 + stok CL 0 + stok TP 0 + stok MK 0

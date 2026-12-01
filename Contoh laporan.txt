@@ -1,0 +1,360 @@
+beberapa contoh laporan saya copy dari whatsapp
+
+-- LAPORAN PGN
+
+*Data Pemakaian Gas IP PLTGU Cilegon* 
+*Tgl 30/11/2026*
+*26.344492* mmscf/d 
+*28.287548* bbtu/d
+*745,992.23553* m³
+Rata² GHV : *1073.744* BTU/SCF
+*Akumulasi Bulanan Energy :* 
+ *816,716.813000* MMBTU
+*Pengajuan Nominasi IP Cilegon*
+Min *00.00* bbtud
+Max *29.00* bbtud
+
+*Data Pemakaian Gas IP PLTGU Cilegon* 
+*Tgl 29/11/2026*
+*26.266133* mmscf/d 
+*27.890002* bbtu/d
+*743,773.35784* m³
+Rata² GHV : *1061.818* BTU/SCF
+*Akumulasi Bulanan Energy :* 
+ *788,429.265000* MMBTU
+*Pengajuan Nominasi IP Cilegon*
+Min *00.00* bbtud
+Max *29.00* bbtud
+
+*Data Pemakaian Gas IP PLTGU Cilegon* 
+*Tgl 28/11/2026*
+*22.860785* mmscf/d 
+*24.407273* bbtu/d
+*647,344.73180* m³
+Rata² GHV : *1067.794* BTU/SCF
+*Akumulasi Bulanan Energy :* 
+ *760,539263000* MMBTU
+*Rev1. Pengajuan Nominasi IP Cilegon*
+Min *00.00* bbtud
+Max *25.00* bbtud
+
+-- Laporan PHE
+
+Gas Sales Report 30 Nov 2026
+
+Total Volume Daily : 6.199 MMSCF
+Cumulative Volume Monthly : 182.133 MMSCF
+
+Total Energy Daily : 7.396 BBTU / 7,396 MMBTU
+Cumulative Energy Monthly : 217.426 BBTU
+*Average Energy Until 30 Nov 2026 : 7.248 BBTUD*
+
+Average GHV : 1,193.14 BTU/SCF
+Linepack : 730.5 psig
+
+Gas Sales Report 29 Nov 2026
+
+Total Volume Daily : 5.369 MMSCF
+Cumulative Volume Monthly : 175.934 MMSCF
+
+Total Energy Daily : 6.424 BBTU / 6,424 MMBTU
+Cumulative Energy Monthly : 210.030 BBTU
+*Average Energy Until 29 Nov 2026 : 7.242 BBTUD*
+
+Average GHV : 1,195.96 BTU/SCF
+Linepack : 726 psig
+
+Gas Sales Report 28 Nov 2026
+
+Total Volume Daily : 3.179 MMSCF
+Cumulative Volume Monthly : 170.565 MMSCF
+
+Total Energy Daily : 3.781 BBTU / 3,781 MMBTU
+Cumulative Energy Monthly : 203.606 BBTU
+*Average Energy Until 28 Nov 2026 : 7.272 BBTUD*
+
+Average GHV : 1,188.24 BTU/SCF
+Linepack : 706.5 psig
+
+-- CONTOH LAPORAN YANG DIKIRIM 
+
+*Laporan Pemakaian Gas PT PLN INDONESIA POWER UBP CILEGON*
+Sabtu, 28 November 2026
+----‐--------------
+~GSA PGN :
+Nom PGN/ Real PGN/ TOP PGN :
+0 bbtud/ 0 bbtud / 0 bbtud
+~SWAP LNG
+Nom SWAP LNG / Real SWAP LNG
+25.000 bbtud / 24.407 bbtud
+~STOCK PLN EPI
+Nominasi Stock / Real Stock
+0.000 bbtud / 0 bbtud
+Stock PLN EPI yang tersedia
+23.866 bbtu (28/11/2026) 
+----‐--------------
+Total (Swap + Stock PLN EPI) : 24.407 bbtud
+Rata² GHV : 1067.794 btu/scf
+----‐--------------
+KUMULATIF
+~ Nom kum GSA PGN / Real kum GSA PGN / TOP kum GSA PGN :
+0 bbtu/ 0 bbtu/ 0 bbtu
+~Nom Kum Swap LNG/Real Kum Swap LNG :
+774.000 bbtu / 760.539 bbtu
+----‐--------------
+PHE OSES :
+Daily : 3.781 bbtud
+Flow : 3.179 mmscf
+Total : 203.606 bbtu
+Rerata Bulanan : 7.272 bbtu
+Linepack : 706.5 Psig
+----‐--------------
+Keterangan : Jumlah Stock menyesuaikan Atribusi dari PGN
+----‐--------------
+Terimakasih.
+
+*Energy Primer*
+*UBP CILEGON*
+
+*Laporan Pemakaian Gas PT PLN INDONESIA POWER UBP CILEGON*
+Ahad, 29 November 2026
+----‐--------------
+~GSA PGN :
+Nom PGN/ Real PGN/ TOP PGN :
+0 bbtud/ 0 bbtud / 0 bbtud
+~SWAP LNG
+Nom SWAP LNG / Real SWAP LNG
+29.000 bbtud / 27.890 bbtud
+~STOCK PLN EPI
+Nominasi Stock / Real Stock
+0.000 bbtud / 0 bbtud
+Stock PLN EPI yang tersedia
+23.926 bbtu (29/11/2026) 
+----‐--------------
+Total (Swap + Stock PLN EPI) : 27.890 bbtu
+Rata² GHV : 1061.818 btu/scf
+----‐--------------
+KUMULATIF
+~ Nom kum GSA PGN / Real kum GSA PGN / TOP kum GSA PGN :
+0 bbtu/ 0 bbtu/ 0 bbtu
+~Nom Kum Swap LNG/Real Kum Swap LNG :
+803.000 bbtu / 788.429 bbtu
+----‐--------------
+PHE OSES :
+Daily : 6.424 bbtud
+Flow : 5.369 mmscf
+Total : 210.030 bbtu
+Rerata Bulanan : 7.242 bbtu
+Linepack : 726 Psig
+----‐--------------
+Keterangan : Jumlah Stock menyesuaikan Atribusi dari PGN
+----‐--------------
+Terimakasih.
+
+*Energy Primer*
+*UBP CILEGON*
+
+*Laporan Pemakaian Gas PT PLN INDONESIA POWER UBP CILEGON*
+Senin, 30 November 2026
+----‐--------------
+~GSA PGN :
+Nom PGN/ Real PGN/ TOP PGN :
+0 bbtud/ 0 bbtud / 0 bbtud
+~SWAP LNG
+Nom SWAP LNG / Real SWAP LNG
+29.000 bbtud / 28.287 bbtud
+~STOCK PLN EPI
+Nominasi Stock / Real Stock
+0.000 bbtud / 0 bbtud
+Stock PLN EPI yang tersedia
+23.986 bbtu (30/11/2026) 
+----‐--------------
+Total (Swap + Stock PLN EPI) : 28.287 bbtu
+Rata² GHV : 1073.744 btu/scf
+----‐--------------
+KUMULATIF
+~ Nom kum GSA PGN / Real kum GSA PGN / TOP kum GSA PGN :
+0 bbtu/ 0 bbtu/ 0 bbtu
+~Nom Kum Swap LNG/Real Kum Swap LNG :
+832.000 bbtu / 816.716 bbtu
+----‐--------------
+PHE OSES :
+Daily : 7.396 bbtud
+Flow : 6.199 mmscf
+Total : 217.426 bbtu
+Rerata Bulanan : 7.248 bbtu
+Linepack : 730.5 Psig
+----‐--------------
+Keterangan : Jumlah Stock menyesuaikan Atribusi dari PGN
+----‐--------------
+Terimakasih.
+
+*Energy Primer*
+*UBP CILEGON*
+
+-- Contoh laporan HSD
+
+Assalamu'alaikum.wr.wb
+Selamat Pagi
+Laporan Pemakaian HSD
+PT.PLN IP UBP Cilegon
+*Sabtu, 28 November 2026*
+Pemakaian HSD di:
+Aux.Boiler: 0 L
+Diesel F.fighting: 0 L
+Emrgncy.Dis.Gen: 0 L
+Pemk.Kumulatif Nov '26 : 316 L
+Total.Pemk th. 2026 : 17.738 L
+---------------------------------
+Penerimaan HSD di:
+Storage Tank: 0 KL
+Receiving Tank: 0 KL
+---------------------------------
+*Total Stock*
+Storage Tank : 1.694.353,48   L
+Deadstock : 691.655,70 L
+Volume Efektif (1): 1.002.697,78 L
+Ullage Safety: 11.687.868,12 L
+----------------------------------
+Receiving Tank :  133.869,00  L
+Deadstock: 43.467,40 L
+Volume Efektif (2) : 90.401,60 L
+Ullage Safety: 161.906,40 L
+----------------------------------
+Aux. Boiler Tank: 17.852,70 L
+Deadstock: 400 L
+Volume efektif (3): 17.452,70 L
+Ullage: 9.073,30 L
+----------------------------------
+Total Volume Efektif (Storage Tank + Rec Tank + Aux Boiler)-pemakaian (P): 
+(1)+(2)+(3)-(P):  *1.110.236,08 L*
+Mampu Oprs:  83,50 Hari
+Asumsi Pemk. : 13.296 L/Hari (Aux.Boiler-Dff-Edg)
+----------------------------------
+
+Terimakasih.
+KEPMO UBP CLG
+
+Assalamu'alaikum.wr.wb
+Selamat Pagi
+Laporan Pemakaian HSD
+PT.PLN IP UBP Cilegon
+*Minggu, 29 November 2026*
+Pemakaian HSD di:
+Aux.Boiler: 0 L
+Diesel F.fighting: 0 L
+Emrgncy.Dis.Gen: 0 L
+Pemk.Kumulatif Nov '26 : 316 L
+Total.Pemk th. 2026 : 17.738 L
+---------------------------------
+Penerimaan HSD di:
+Storage Tank: 0 KL
+Receiving Tank: 0 KL
+---------------------------------
+*Total Stock*
+Storage Tank : 1.694.353,48   L
+Deadstock : 691.655,70 L
+Volume Efektif (1): 1.002.697,78 L
+Ullage Safety: 11.687.868,12 L
+----------------------------------
+Receiving Tank :  133.869,00  L
+Deadstock: 43.467,40 L
+Volume Efektif (2) : 90.401,60 L
+Ullage Safety: 161.906,40 L
+----------------------------------
+Aux. Boiler Tank: 17.852,70 L
+Deadstock: 400 L
+Volume efektif (3): 17.452,70 L
+Ullage: 9.073,30 L
+----------------------------------
+Total Volume Efektif (Storage Tank + Rec Tank + Aux Boiler)-pemakaian (P): 
+(1)+(2)+(3)-(P):  *1.110.236,08 L*
+Mampu Oprs:  83,50 Hari
+Asumsi Pemk. : 13.296 L/Hari (Aux.Boiler-Dff-Edg)
+----------------------------------
+
+Terimakasih.
+KEPMO UBP CLG
+
+Assalamu'alaikum.wr.wb
+Selamat Pagi
+Laporan Pemakaian HSD
+PT.PLN IP UBP Cilegon
+*Minggu, 29 November 2026*
+Pemakaian HSD di:
+Aux.Boiler: 0 L
+Diesel F.fighting: 0 L
+Emrgncy.Dis.Gen: 0 L
+Pemk.Kumulatif Nov '26 : 316 L
+Total.Pemk th. 2026 : 17.738 L
+---------------------------------
+Penerimaan HSD di:
+Storage Tank: 0 KL
+Receiving Tank: 0 KL
+---------------------------------
+*Total Stock*
+Storage Tank : 1.694.353,48   L
+Deadstock : 691.655,70 L
+Volume Efektif (1): 1.002.697,78 L
+Ullage Safety: 11.687.868,12 L
+----------------------------------
+Receiving Tank :  133.869,00  L
+Deadstock: 43.467,40 L
+Volume Efektif (2) : 90.401,60 L
+Ullage Safety: 161.906,40 L
+----------------------------------
+Aux. Boiler Tank: 17.852,70 L
+Deadstock: 400 L
+Volume efektif (3): 17.452,70 L
+Ullage: 9.073,30 L
+----------------------------------
+Total Volume Efektif (Storage Tank + Rec Tank + Aux Boiler)-pemakaian (P): 
+(1)+(2)+(3)-(P):  *1.110.236,08 L*
+Mampu Oprs:  83,50 Hari
+Asumsi Pemk. : 13.296 L/Hari (Aux.Boiler-Dff-Edg)
+----------------------------------
+
+Terimakasih.
+KEPMO UBP CLG
+
+Assalamu'alaikum.wr.wb
+Selamat Pagi
+Laporan Pemakaian HSD
+PT.PLN IP UBP Cilegon
+*Senin, 30 November 2026*
+Pemakaian HSD di:
+Aux.Boiler: 0 L
+Diesel F.fighting: 0 L
+Emrgncy.Dis.Gen: 0 L
+Pemk.Kumulatif Nov '26 : 316 L
+Total.Pemk th. 2026 : 17.738 L
+---------------------------------
+Penerimaan HSD di:
+Storage Tank: 0 KL
+Receiving Tank: 0 KL
+---------------------------------
+*Total Stock*
+Storage Tank : 1.694.353,48   L
+Deadstock : 691.655,70 L
+Volume Efektif (1): 1.002.697,78 L
+Ullage Safety: 11.687.868,12 L
+----------------------------------
+Receiving Tank :  133.869,00  L
+Deadstock: 43.467,40 L
+Volume Efektif (2) : 90.401,60 L
+Ullage Safety: 161.906,40 L
+----------------------------------
+Aux. Boiler Tank: 17.852,70 L
+Deadstock: 400 L
+Volume efektif (3): 17.452,70 L
+Ullage: 9.073,30 L
+----------------------------------
+Total Volume Efektif (Storage Tank + Rec Tank + Aux Boiler)-pemakaian (P): 
+(1)+(2)+(3)-(P):  *1.110.236,08 L*
+Mampu Oprs:  83,50 Hari
+Asumsi Pemk. : 13.296 L/Hari (Aux.Boiler-Dff-Edg)
+----------------------------------
+
+Terimakasih.
+KEPMO UBP CLG
+
