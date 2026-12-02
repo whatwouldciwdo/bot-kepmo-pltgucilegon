@@ -1,0 +1,16 @@
+services:
+  gasbot:
+    build: .
+    container_name: bot-kepmo
+    restart: unless-stopped
+    ports:
+      - "3117:3117"
+    env_file:
+      - .env
+    environment:
+      - TZ=Asia/Jakarta
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3117/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

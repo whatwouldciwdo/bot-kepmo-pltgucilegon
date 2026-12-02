@@ -30,6 +30,27 @@ Semua endpoint API memakai header `X-API-Key`. Setel `GASBOT_ALLOWED_CHATS` (ID 
 - `POST /reports/preview` dengan body `{"body": "<teks laporan>"}` — parse satu laporan PGN, PHE, atau nominasi P3BS; tidak menyimpan apa pun.
 - `POST /recap/preview` — susun pratinjau teks rekap dari teks pesan (`pgn_body` + `phe_body`, opsional `p3bs_body` / `prev_stock_available`) atau dari versi aktif di database (`report_date`); tidak mengirim apa pun.
 - `GET /preview` — halaman HTML sederhana untuk mencoba pratinjau rekap dari browser (meminta `X-API-Key` di form).
+- `GET /waha/groups` — daftar grup WhatsApp beserta JID (`...@g.us`) dari session WAHA aktif (untuk menyalin ID grup uji/produksi).
+- `GET /health` — pemeriksaan kesehatan kontainer Docker (tanpa autentikasi).
+
+## Deploy Docker (Ubuntu, port 3117)
+Di server Ubuntu (`/home/clgadmin01/apps`):
+
+```bash
+git clone https://github.com/whatwouldciwdo/bot-kepmo-pltgucilegon.git
+cd bot-kepmo-pltgucilegon
+cp .env.example .env
+# Edit .env: isi DATABASE_URL, GASBOT_KEY, WHATSAPP_API_KEY, GASBOT_WEBHOOK_URL
+docker compose up -d --build
+# Buat database gasbot, terapkan schema.sql, dan buat/jalankan session WAHA "bot-kepmo":
+docker compose exec gasbot python setup_deploy.py
+```
+
+Setelah session `bot-kepmo` aktif dan QR WhatsApp dipindai di dashboard WAHA (`http://10.8.140.67:3010`), ambil daftar JID grup uji:
+
+```bash
+curl -H "X-API-Key: <GASBOT_KEY>" http://127.0.0.1:3117/waha/groups
+```
 
 Unit test (tidak butuh database). `test_samples` memakai 9 pesan asli (PGN, PHE, P3BS) dan 3 rekap manual 28–30 Nov 2026 di `fixtures/`:
 

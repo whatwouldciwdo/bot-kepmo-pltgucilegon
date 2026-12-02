@@ -151,6 +151,21 @@ class RecapPreviewTest(unittest.TestCase):
         self.assertIn('/recap/preview', html)
         self.assertIn('X-API-Key', html)
 
+    def test_health_and_waha_groups(self):
+        self.assertEqual(main.health(), {'status': 'ok'})
+        sample = [
+            {'id': '1203630001@g.us', 'name': 'TEST - Laporan PGN'},
+            {'id': '628123456@c.us', 'name': 'Chat Pribadi'},
+            {'id': {'_serialized': '1203630002@g.us'}, 'subject': 'TEST - Laporan PHE'},
+        ]
+        with mock.patch.dict(os.environ, {'WHATSAPP_API_URL': 'http://waha:3010', 'WAHA_SESSION': 'bot-kepmo'}), \
+                mock.patch.object(main.waha, '_call', return_value=sample):
+            groups = main.waha_groups()
+        self.assertEqual(groups, [
+            {'id': '1203630001@g.us', 'name': 'TEST - Laporan PGN'},
+            {'id': '1203630002@g.us', 'name': 'TEST - Laporan PHE'},
+        ])
+
 
 if __name__ == '__main__':
     unittest.main()

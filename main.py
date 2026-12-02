@@ -14,8 +14,14 @@ from pydantic import BaseModel, Field
 from gas_parser import parse_report
 from recap import Nomination, build_recap, next_stock_available
 from store import active_reports, process_message
+import waha
 
 app = FastAPI(title="GASBOT Inbox")
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
 
 def authorize(x_api_key: str = Header(default="")):
@@ -162,3 +168,12 @@ def recap_preview(req: RecapRequest):
 def preview_page():
     """Halaman pratinjau rekap untuk operator; semua permintaan data tetap memakai X-API-Key."""
     return (Path(__file__).parent / "preview.html").read_text(encoding="utf-8")
+
+
+@app.get("/waha/groups", dependencies=[Depends(authorize)])
+def waha_groups():
+    """Daftar grup WhatsApp beserta JID (... @g.us) dari session WAHA aktif."""
+    try:
+        return waha.list_groups()
+    except (ValueError, RuntimeError) as exc:
+        raise HTTPException(502, str(exc)) from exc
