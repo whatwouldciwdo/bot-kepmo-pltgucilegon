@@ -82,6 +82,7 @@
       </select>
     </div>
     <button id="refresh" type="button">Muat Ulang</button>
+    <button id="dispatch" class="sec" type="button">Kirim Uji Rekap</button>
   </div>
 
   <div id="globalErr" class="alert err"></div>
@@ -278,6 +279,22 @@ function resetTimer() {
 }
 
 $('refresh').onclick = load;
+$('dispatch').onclick = async () => {
+  const key = $('key').value.trim(), rdate = $('rdate').value;
+  if (!key) { alert('Masukkan X-API-Key dulu.'); return; }
+  if (!confirm(`Kirim rekap tanggal ${rdate} ke grup Output Gas yang terkonfigurasi?`)) return;
+  try {
+    const res = await fetch('/recap/dispatch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-API-Key': key },
+      body: JSON.stringify({ report_date: rdate })
+    });
+    const data = await res.json();
+    if (!res.ok) { alert('Gagal: ' + (data.detail || res.status)); return; }
+    alert('Hasil dispatch: ' + JSON.stringify(data.results || data, null, 2));
+    load();
+  } catch (e) { alert('Error: ' + e.message); }
+};
 $('rdate').onchange = load;
 $('statusFilter').onchange = renderMessages;
 $('auto').onchange = resetTimer;

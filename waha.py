@@ -1,6 +1,8 @@
 """Klien ringan untuk WAHA (tanpa dependensi tambahan; memakai urllib.request)."""
+import base64
 import json
 import os
+from pathlib import Path
 from urllib import error, request
 
 
@@ -80,3 +82,17 @@ def send_text(chat_id, text):
     """Kirim pesan teks ke chat/grup tertentu melalui WAHA."""
     _, _, session = config()
     return _call("POST", "/api/sendText", {"session": session, "chatId": chat_id, "text": text})
+
+
+def send_file(chat_id, file_path, caption="",
+              mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"):
+    """Kirim lampiran file (mis. workbook .xlsx) ke chat/grup melalui WAHA."""
+    _, _, session = config()
+    p = Path(file_path)
+    b64 = base64.b64encode(p.read_bytes()).decode("ascii")
+    return _call("POST", "/api/sendFile", {
+        "session": session,
+        "chatId": chat_id,
+        "caption": caption,
+        "file": {"mimetype": mimetype, "filename": p.name, "data": b64},
+    })

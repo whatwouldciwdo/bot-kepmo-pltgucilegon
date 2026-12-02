@@ -1,4 +1,7 @@
+import logging
 import os
+import threading
+from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -11,12 +14,44 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
+from dispatcher import dispatch_recap
 from gas_parser import parse_report
 from recap import Nomination, build_recap, next_stock_available
 from store import active_reports, dashboard_snapshot, process_message
 import waha
 
-app = FastAPI(title="GASBOT Inbox")
+log = logging.getLogger("gasbot")
+_stop_scheduler = threading.Event()
+
+
+def _scheduler_loop():
+    """Cek tiap 60 detik: mulai pukul 04.00 kirim rekap H-1 bila lengkap; tunda hingga lengkap."""
+    while not _stop_scheduler.wait(60):
+        now = datetime.now()
+        if now.hour < 4:
+            continue
+        target = now.date() - timedelta(days=1)
+        try:
+            with connect() as db:
+                res = dispatch_recap(db, target)
+            if res.get("status") == "dispatched":
+                log.info("Scheduler dispatch %s: %s", target, res.get("results"))
+        except Exception:
+            log.exception("Scheduler gagal memproses %s", target)
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    enabled = os.environ.get("GASBOT_SCHEDULER_ENABLED", "").lower() in ("1", "true", "yes")
+    if enabled:
+        _stop_scheduler.clear()
+        threading.Thread(target=_scheduler_loop, name="gasbot-scheduler", daemon=True).start()
+        log.info("Penjadwal 04.00 WIB aktif.")
+    yield
+    _stop_scheduler.set()
+
+
+app = FastAPI(title="GASBOT Inbox", lifespan=lifespan)
 
 
 @app.get("/health")
@@ -77,6 +112,14 @@ def receive(event: dict):
             return {"result": "duplicate"}
         db.commit()  # pesan mentah tetap tersimpan walau pemrosesan gagal
         outcome = process_message(db, saved["id"], payload.get("body"))
+    # Notifikasi hanya ke operator bila format pesan bermasalah; dilarang reply ke grup supplier.
+    if outcome.get("status") == "perlu_cek":
+        op_chat = os.environ.get("GASBOT_OPERATOR_CHAT", "").strip()
+        if op_chat:
+            try:
+                waha.send_text(op_chat, f"[GASBOT perlu_cek #{saved['id']}] Pengirim: {sender}\nAlasan: {outcome.get('error')}")
+            except Exception:
+                log.exception("Gagal mengirim notifikasi error ke operator")
     return {"result": "stored", **outcome}
 
 
@@ -162,6 +205,25 @@ def recap_preview(req: RecapRequest):
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     return {"text": text, "warnings": warnings, "sources": sources}
+
+
+class DispatchRequest(BaseModel):
+    report_date: date | None = None
+    dry_run: bool = False
+    force: bool = False
+    nom_cum_swap_override: Decimal | None = Field(default=None, ge=0)
+
+
+@app.post("/recap/dispatch", dependencies=[Depends(authorize)])
+def recap_dispatch(req: DispatchRequest):
+    """Susun rekap & workbook dashboard lalu kirim ke grup Output Gas (atau dry_run)."""
+    target = req.report_date or (datetime.now().date() - timedelta(days=1))
+    try:
+        with connect() as db:
+            return dispatch_recap(db, target, dry_run=req.dry_run, force=req.force,
+                                  nom_cum_swap_override=req.nom_cum_swap_override)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @app.get("/preview", response_class=HTMLResponse)

@@ -50,18 +50,19 @@ WAHA mengidentifikasi grup lewat JID (`...@g.us`), bukan nama grup; JID diisikan
 
 | Peran | Grup uji (pilot) | Grup produksi |
 |---|---|---|
-| Input PHE | `TEST - Laporan PHE` | `Koordinasi Gas PHE OSES - PLTGU Cilegon` |
-| Input PGN | `TEST - Laporan PGN` | `🇮🇩Koordinasi PGN-IP CLG🇮🇩` |
-| Input Nominasi (P3BS) | `TEST - Nominasi gas` | `P2B-P3BS-PLNB-PGN Koordinasi` |
-| Input HSD (fase 2) | `TEST - Laporan HSD` | `KEPMO-NIAGA` |
-| Output Gas #1 | `TEST - Laporan Gas` | `Monitoring Gas Pembangkit` |
-| Output Gas #2 | `TEST - laporan gas` | `OPERASI PLTGU CILEGON PGU` |
-| Output HSD (fase 2) | `TEST - Laporan HSD` | `Monitoring BBM Pembangkit` |
+| Input PHE | `TEST INPUT - Laporan PHE` | `Koordinasi Gas PHE OSES - PLTGU Cilegon` |
+| Input PGN | `TEST INPUT - Laporan PGN` | `🇮🇩Koordinasi PGN-IP CLG🇮🇩` |
+| Input Nominasi (P3BS) | `TEST INPUT - Nominasi gas` | `P2B-P3BS-PLNB-PGN Koordinasi` |
+| Input HSD (fase 2) | `TEST INPUT - Laporan HSD` | `KEPMO-NIAGA` |
+| Output Gas #1 | `TEST OUTPUT - Laporan Gas` | `Monitoring Gas Pembangkit` |
+| Output Gas #2 | `TEST OUTPUT - laporan gas` | `OPERASI PLTGU CILEGON PGU` |
+| Output HSD (fase 2) | `TEST OUTPUT - Laporan HSD` | `Monitoring BBM Pembangkit` |
 
 ## Pertanyaan tersisa sebelum live
-1. **JID grup uji (`...@g.us`)** serta alamat endpoint WAHA dan PostgreSQL uji.
-2. **Format kirim ke 2 grup Output Gas**: apakah keduanya menerima format yang sama (teks rekap WA, file `.xlsx`, gambar/screenshot sheet `DASHBOARD`, atau kombinasi)?
-3. **Tujuan notifikasi operator**: nomor/grup WA mana yang menerima pemberitahuan bila ada pesan `perlu_cek` atau data terlambat lewat pukul 04.00?
+1. **Tujuan notifikasi operator**: nomor/grup WA mana yang diisi di `GASBOT_OPERATOR_CHAT` bila ada pesan `perlu_cek`?
+2. **Format kirim terkonfirmasi (2 Des 2026)**:
+   - `GASBOT_OUTPUT_GAS_CHATS` (`Monitoring Gas Pembangkit`): **teks rekap WA saja**.
+   - `GASBOT_OUTPUT_GAS_XLSX_CHATS` (`OPERASI PLTGU CILEGON PGU`): **teks rekap WA + file `.xlsx`** (`Workbook_IPCL_Gabungan_PGN_PHE_Dashboard`).
 
 ## Rancangan & lingkungan deploy
 - **Host aplikasi**: server Ubuntu Docker (`/home/clgadmin01/apps/bot-kepmo-pltgucilegon`), berjalan di port **`3117`** via Docker Compose (`TZ=Asia/Jakarta`).

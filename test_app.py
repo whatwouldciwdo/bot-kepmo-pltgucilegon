@@ -11,6 +11,7 @@ from unittest import mock
 
 from fastapi import HTTPException
 
+import dispatcher
 import main
 from store import process_message
 
@@ -194,6 +195,65 @@ class RecapPreviewTest(unittest.TestCase):
         self.assertFalse(out['connections']['postgres']['ok'])
         self.assertIn('connection refused', out['connections']['postgres']['error'])
         self.assertFalse(out['connections']['waha']['ok'])
+
+
+class DispatcherTest(unittest.TestCase):
+    def test_output_targets_dedup_and_modes(self):
+        env = {
+            'GASBOT_OUTPUT_GAS_CHATS': 'g1@g.us, g2@g.us',
+            'GASBOT_OUTPUT_GAS_XLSX_CHATS': 'g2@g.us, g3@g.us',
+        }
+        with mock.patch.dict(os.environ, env):
+            self.assertEqual(dispatcher.output_targets(), [
+                ('g1@g.us', False),
+                ('g2@g.us', True),
+                ('g3@g.us', True),
+            ])
+
+    def test_dispatch_incomplete_does_not_send(self):
+        with mock.patch.object(dispatcher, 'active_reports', return_value={'PGN': {}}), \
+                mock.patch.object(dispatcher.waha, 'send_text', side_effect=AssertionError('tidak boleh kirim')):
+            res = dispatcher.dispatch_recap(mock.MagicMock(), date(2026, 11, 30))
+        self.assertEqual(res['status'], 'incomplete')
+        self.assertEqual(res['missing'], ['PHE', 'P3BS'])
+
+    def test_dispatch_sends_text_and_xlsx_and_skips_duplicate(self):
+        found = {
+            'PGN': dict(id=1, version=1, supplier='PGN', report_date='2026-11-30',
+                        metrics=main.parse_report(read('pgn_2026-11-30.txt'))['metrics']),
+            'PHE': dict(id=2, version=1, supplier='PHE', report_date='2026-11-30',
+                        metrics=main.parse_report(read('phe_2026-11-30.txt'))['metrics']),
+            'P3BS': dict(id=3, version=1, supplier='P3BS', report_date='2026-11-30',
+                         metrics=main.parse_report(read('p3bs_2026-11-30.txt'))['metrics']),
+        }
+        sent_log = set()
+
+        class DispatchDB:
+            def execute(self, sql, params=()):
+                s = ' '.join(sql.split())
+                if 'FROM gasbot_dispatch_log' in s:
+                    return Result([{'id': 99}] if params[:3] in sent_log else [])
+                if 'INSERT INTO gasbot_dispatch_log' in s:
+                    sent_log.add(params[:3])
+                    return Result([])
+                return Result([])
+
+        env = {'GASBOT_OUTPUT_GAS_CHATS': 'text@g.us', 'GASBOT_OUTPUT_GAS_XLSX_CHATS': 'xlsx@g.us'}
+        mv = dispatcher.StockMovement(Decimal('27.077'), Decimal(0), Decimal('0.712'), Decimal('0.712'), Decimal('27.789'))
+        with mock.patch.dict(os.environ, env), \
+                mock.patch.object(dispatcher, 'active_reports', return_value=found), \
+                mock.patch.object(dispatcher, 'resolve_stock', return_value=mv), \
+                mock.patch.object(dispatcher, 'resolve_nom_cum_swap', return_value=Decimal(832)), \
+                mock.patch.object(dispatcher, 'write_dashboard_workbook', return_value=Path('dummy.xlsx')), \
+                mock.patch.object(dispatcher.waha, 'send_text', return_value={'id': 'm1'}) as m_txt, \
+                mock.patch.object(dispatcher.waha, 'send_file', return_value={'id': 'f1'}) as m_file:
+            db = DispatchDB()
+            res1 = dispatcher.dispatch_recap(db, date(2026, 11, 30))
+            res2 = dispatcher.dispatch_recap(db, date(2026, 11, 30))
+        self.assertEqual([r['status'] for r in res1['results']], ['terkirim', 'terkirim'])
+        self.assertEqual(m_txt.call_count, 2)
+        self.assertEqual(m_file.call_count, 1)  # hanya grup xlsx@g.us yang dapat file
+        self.assertEqual([r['status'] for r in res2['results']], ['skipped_already_sent', 'skipped_already_sent'])
 
 
 if __name__ == '__main__':
