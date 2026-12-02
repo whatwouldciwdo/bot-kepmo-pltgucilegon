@@ -65,6 +65,17 @@ def list_groups():
     return groups
 
 
+def session_status():
+    """Cek status session WAHA saat ini tanpa melempar error ke caller."""
+    try:
+        _, _, session = config()
+        data = _call("GET", f"/api/sessions/{session}")
+        st = data.get("status", "UNKNOWN")
+        return {"ok": st in ("WORKING", "SCAN_QR_CODE", "STARTING"), "session": session, "status": st, "error": None}
+    except Exception as exc:
+        return {"ok": False, "session": os.environ.get("WAHA_SESSION", "bot-kepmo"), "status": "ERROR", "error": str(exc)}
+
+
 def send_text(chat_id, text):
     """Kirim pesan teks ke chat/grup tertentu melalui WAHA."""
     _, _, session = config()

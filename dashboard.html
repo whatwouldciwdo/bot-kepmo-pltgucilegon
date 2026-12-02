@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GASBOT — Dashboard Monitoring Flow &amp; Error</title>
+<style>
+  :root {
+    --bg: #f3f4f6; --card: #ffffff; --border: #e5e7eb; --text: #111827; --muted: #6b7280;
+    --ok-bg: #ecfdf5; --ok-fg: #065f46; --ok-bd: #a7f3d0;
+    --warn-bg: #fffbeb; --warn-fg: #92400e; --warn-bd: #fde68a;
+    --err-bg: #fef2f2; --err-fg: #991b1b; --err-bd: #fecaca;
+    --info-bg: #eff6ff; --info-fg: #1e40af; --info-bd: #bfdbfe;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+  header { background: #111827; color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  header h1 { font-size: 1.1rem; margin: 0; }
+  header .sub { font-size: .8rem; color: #9ca3af; }
+  header a { color: #93c5fd; font-size: .85rem; text-decoration: none; }
+  main { max-width: 1200px; margin: 18px auto; padding: 0 16px 40px; }
+  .bar { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 16px; }
+  .bar label { display: block; font-size: .75rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .bar input, .bar select { padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; font-size: .88rem; }
+  .bar button { padding: 8px 14px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; font-size: .88rem; }
+  .bar button.sec { background: #e5e7eb; color: #111827; }
+  .grid-conn { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .grid-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .card.ok { border-left: 4px solid #10b981; }
+  .card.warn { border-left: 4px solid #f59e0b; }
+  .card.err { border-left: 4px solid #ef4444; }
+  .step-title { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  .step-val { font-size: 1rem; font-weight: 700; margin: 8px 0 4px; }
+  .step-meta { font-size: .8rem; color: var(--muted); line-height: 1.4; word-break: break-word; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .72rem; font-weight: 700; border: 1px solid transparent; }
+  .b-ok { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd); }
+  .b-warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
+  .b-err { background: var(--err-bg); color: var(--err-fg); border-color: var(--err-bd); }
+  .b-info { background: var(--info-bg); color: var(--info-fg); border-color: var(--info-bd); }
+  .alert { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: .88rem; display: none; }
+  .alert.err { background: var(--err-bg); color: var(--err-fg); border: 1px solid var(--err-bd); }
+  .alert.warn { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-bd); }
+  h2 { font-size: 1rem; margin: 20px 0 10px; display: flex; justify-content: space-between; align-items: center; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; font-size: .83rem; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: #f9fafb; font-size: .75rem; text-transform: uppercase; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  .mono { font-family: ui-monospace, monospace; font-size: .78rem; }
+  details summary { cursor: pointer; color: #2563eb; font-size: .78rem; }
+  pre.raw { margin: 6px 0 0; padding: 8px; background: #f9fafb; border: 1px solid var(--border); border-radius: 6px; white-space: pre-wrap; font-size: .75rem; max-height: 200px; overflow: auto; }
+  .empty { color: var(--muted); font-size: .86rem; padding: 14px; text-align: center; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>GASBOT — Monitoring Flow &amp; Error</h1>
+    <div class="sub" id="checkedAt">Belum dimuat</div>
+  </div>
+  <div style="display:flex;gap:14px;align-items:center">
+    <a href="/preview">Pratinjau Rekap →</a>
+  </div>
+</header>
+
+<main>
+  <div class="bar">
+    <div style="flex:1;min-width:200px">
+      <label for="key">Kunci Akses (X-API-Key)</label>
+      <input id="key" type="password" placeholder="Masukkan GASBOT_KEY" style="width:100%">
+    </div>
+    <div>
+      <label for="rdate">Tanggal Laporan (H-1)</label>
+      <input id="rdate" type="date">
+    </div>
+    <div>
+      <label for="auto">Auto-refresh</label>
+      <select id="auto">
+        <option value="0">Mati</option>
+        <option value="15" selected>Tiap 15 detik</option>
+        <option value="60">Tiap 60 detik</option>
+      </select>
+    </div>
+    <button id="refresh" type="button">Muat Ulang</button>
+  </div>
+
+  <div id="globalErr" class="alert err"></div>
+  <div id="flowWarn" class="alert warn"></div>
+
+  <div class="grid-conn" id="connGrid"></div>
+
+  <h2>Alur Data Harian <span id="flowDate" class="badge b-info"></span></h2>
+  <div class="grid-flow" id="flowGrid"></div>
+
+  <h2>Error Parsing / Perlu Cek <span id="errCount" class="badge b-ok">0</span></h2>
+  <div id="errBox"></div>
+
+  <h2>
+    <span>Log Pesan Masuk Terbaru</span>
+    <select id="statusFilter" style="padding:4px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:.8rem">
+      <option value="">Semua status</option>
+      <option value="perlu_cek">perlu_cek (Error)</option>
+      <option value="diproses">diproses</option>
+      <option value="sama_dengan_aktif">sama_dengan_aktif</option>
+      <option value="bukan_laporan">bukan_laporan</option>
+    </select>
+  </h2>
+  <div id="msgBox"></div>
+
+  <h2>Log Pengiriman Rekap Terbaru</h2>
+  <div id="dispBox"></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let lastData = null, timer = null;
+
+// Default tanggal = H-1
+const yesterday = new Date(Date.now() - 86400000);
+$('rdate').value = yesterday.toISOString().slice(0, 10);
+$('key').value = sessionStorage.getItem('gasbot_key') || '';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtTime = t => t ? new Date(t).toLocaleString('id-ID', {dateStyle:'short', timeStyle:'medium'}) : '-';
+const badge = (cls, txt) => `<span class="badge b-${cls}">${esc(txt)}</span>`;
+
+function statusBadge(st) {
+  if (st === 'diproses' || st === 'terkirim') return badge('ok', st);
+  if (st === 'perlu_cek' || st === 'gagal') return badge('err', st);
+  if (st === 'tertunda' || st === 'belum_diproses') return badge('warn', st);
+  return badge('info', st || '-');
+}
+
+function render(d) {
+  lastData = d;
+  $('checkedAt').textContent = `Terakhir dicek: ${fmtTime(d.checked_at)} • Tanggal target: ${d.report_date}`;
+  $('flowDate').textContent = d.report_date;
+
+  // Peringatan silang
+  if (d.flow_warnings && d.flow_warnings.length) {
+    $('flowWarn').textContent = 'Peringatan alur: ' + d.flow_warnings.join(' | ');
+    $('flowWarn').style.display = 'block';
+  } else {
+    $('flowWarn').style.display = 'none';
+  }
+
+  // Koneksi
+  const pg = d.connections.postgres, wh = d.connections.waha;
+  $('connGrid').innerHTML = `
+    <div class="card ${pg.ok ? 'ok' : 'err'}">
+      <div class="step-title">PostgreSQL ${pg.ok ? badge('ok','TERHUBUNG') : badge('err','ERROR')}</div>
+      <div class="step-val">${pg.ok ? 'Database siap' : 'Gagal terhubung'}</div>
+      <div class="step-meta">${pg.error ? esc(pg.error) : 'Query status berhasil'}</div>
+    </div>
+    <div class="card ${wh.ok ? 'ok' : 'err'}">
+      <div class="step-title">WAHA (${esc(wh.session)}) ${wh.ok ? badge('ok', wh.status) : badge('err', wh.status)}</div>
+      <div class="step-val">${wh.ok ? 'Session aktif' : 'Session bermasalah / tidak terjangkau'}</div>
+      <div class="step-meta">${wh.error ? esc(wh.error) : 'Endpoint WAHA merespons normal'}</div>
+    </div>`;
+
+  // Flow 5 langkah
+  const mc = d.message_counts || {};
+  const act = d.active_reports || {};
+  const pgn = act.PGN, phe = act.PHE, p3 = act.P3BS;
+  const st = d.stock;
+  const disp = (d.day_dispatches || [])[0];
+
+  const stepCard = (num, title, cls, btxt, val, meta) => `
+    <div class="card ${cls}">
+      <div class="step-title">${num}. ${title} ${badge(cls, btxt)}</div>
+      <div class="step-val">${val}</div>
+      <div class="step-meta">${meta}</div>
+    </div>`;
+
+  $('flowGrid').innerHTML = [
+    stepCard('1', 'Webhook Masuk', mc.perlu_cek > 0 ? 'err' : (mc.total > 0 ? 'ok' : 'warn'),
+      mc.perlu_cek > 0 ? `${mc.perlu_cek} ERROR` : `${mc.total || 0} PESAN`,
+      `${mc.diproses || 0} diproses`,
+      `Error: ${mc.perlu_cek || 0} • Duplikat: ${mc.sama_dengan_aktif || 0}<br>Terakhir: ${fmtTime(mc.last_received_at)}`),
+
+    stepCard('2', 'Laporan PGN', pgn ? 'ok' : 'warn', pgn ? `v${pgn.version}` : 'BELUM MASUK',
+      pgn ? `${esc(pgn.metrics.energy_bbtud)} bbtu/d` : 'Menunggu pesan',
+      pgn ? `Max Nom: ${esc(pgn.metrics.nomination_max_bbtud)} (Rev${pgn.nomination_revision || 0})<br>Masuk: ${fmtTime(pgn.received_at)}` : 'Belum ada data PGN tanggal ini'),
+
+    stepCard('3', 'Laporan PHE', phe ? 'ok' : 'warn', phe ? `v${phe.version}` : 'BELUM MASUK',
+      phe ? `${esc(phe.metrics.daily_energy_bbtu)} bbtud` : 'Menunggu pesan',
+      phe ? `Flow: ${esc(phe.metrics.daily_volume_mmscf)} mmscf<br>Masuk: ${fmtTime(phe.received_at)}` : 'Belum ada data PHE tanggal ini'),
+
+    stepCard('4', 'Nominasi P3BS', p3 ? 'ok' : 'warn', p3 ? `v${p3.version} (Rev${p3.nomination_revision || 0})` : 'BELUM MASUK',
+      p3 ? `Swap ${esc(p3.metrics.swap_bbtud)} / Stok ${esc(p3.metrics.stock_bbtud)}` : 'Menunggu pesan',
+      p3 ? `GSA: ${esc(p3.metrics.gsa_bbtud)} • Masuk: ${fmtTime(p3.received_at)}` : 'Belum ada nominasi CL tanggal ini'),
+
+    stepCard('5', 'Stok &amp; Kirim', disp ? (disp.status === 'terkirim' ? 'ok' : (disp.status === 'gagal' ? 'err' : 'warn')) : (pgn && phe && p3 ? 'info' : 'warn'),
+      disp ? disp.status.toUpperCase() : (pgn && phe && p3 ? 'SIAP KIRIM' : 'MENUNGGU'),
+      st ? `Stok: ${Number(st.closing_bbtu).toFixed(3)} BBTU` : 'Stok belum ada',
+      (st ? `Per ${esc(st.report_date)}${st.is_override ? ' (override)' : ''}<br>` : '') +
+      (disp ? `Kirim: ${fmtTime(disp.created_at)}` : 'Belum ada log kirim tanggal ini'))
+  ].join('');
+
+  // Error parsing
+  const errs = d.errors || [];
+  $('errCount').textContent = errs.length;
+  $('errCount').className = 'badge ' + (errs.length ? 'b-err' : 'b-ok');
+  $('errBox').innerHTML = errs.length ? `
+    <table><thead><tr><th>ID</th><th>Waktu</th><th>Pengirim (JID)</th><th>Alasan Error</th><th>Isi Pesan</th></tr></thead><tbody>
+    ${errs.map(e => `<tr>
+      <td class="mono">#${e.id}</td>
+      <td>${fmtTime(e.received_at)}</td>
+      <td class="mono">${esc(e.sender)}</td>
+      <td style="color:var(--err-fg);font-weight:600">${esc(e.parse_error)}</td>
+      <td><details><summary>Lihat pesan mentah</summary><pre class="raw">${esc(e.body)}</pre></details></td>
+    </tr>`).join('')}
+    </tbody></table>` : '<div class="empty">Tidak ada pesan error (perlu_cek).</div>';
+
+  renderMessages();
+
+  // Log pengiriman
+  const disps = d.recent_dispatches || [];
+  $('dispBox').innerHTML = disps.length ? `
+    <table><thead><tr><th>ID</th><th>Tanggal Laporan</th><th>Tujuan (JID)</th><th>Versi</th><th>Status</th><th>Waktu</th></tr></thead><tbody>
+    ${disps.map(x => `<tr>
+      <td class="mono">#${x.id}</td>
+      <td>${esc(x.report_date)}</td>
+      <td class="mono">${esc(x.target_chat)}</td>
+      <td>v${x.recap_version}</td>
+      <td>${statusBadge(x.status)}</td>
+      <td>${fmtTime(x.created_at)}</td>
+    </tr>`).join('')}
+    </tbody></table>` : '<div class="empty">Belum ada riwayat pengiriman rekap.</div>';
+}
+
+function renderMessages() {
+  if (!lastData) return;
+  const f = $('statusFilter').value;
+  const rows = (lastData.recent_messages || []).filter(m => !f || m.status === f);
+  $('msgBox').innerHTML = rows.length ? `
+    <table><thead><tr><th>ID</th><th>Waktu</th><th>Pengirim (JID)</th><th>Status</th><th>Error / Catatan</th><th>Cuplikan Pesan</th></tr></thead><tbody>
+    ${rows.map(m => `<tr>
+      <td class="mono">#${m.id}</td>
+      <td>${fmtTime(m.received_at)}</td>
+      <td class="mono">${esc(m.sender)}</td>
+      <td>${statusBadge(m.status)}</td>
+      <td style="color:${m.parse_error ? 'var(--err-fg)' : 'var(--muted)'}">${esc(m.parse_error || (m.report_id ? 'report #' + m.report_id : '-'))}</td>
+      <td class="mono">${esc(m.body_preview)}</td>
+    </tr>`).join('')}
+    </tbody></table>` : '<div class="empty">Tidak ada pesan untuk filter ini.</div>';
+}
+
+async function load() {
+  const key = $('key').value.trim();
+  if (!key) {
+    $('globalErr').textContent = 'Masukkan GASBOT_KEY (X-API-Key) terlebih dahulu lalu klik Muat Ulang.';
+    $('globalErr').style.display = 'block';
+    return;
+  }
+  sessionStorage.setItem('gasbot_key', key);
+  $('globalErr').style.display = 'none';
+  try {
+    const q = $('rdate').value ? `?report_date=${encodeURIComponent($('rdate').value)}` : '';
+    const res = await fetch('/dashboard/status' + q, { headers: { 'X-API-Key': key } });
+    const data = await res.json();
+    if (!res.ok) {
+      $('globalErr').textContent = data.detail || ('HTTP ' + res.status);
+      $('globalErr').style.display = 'block';
+      return;
+    }
+    render(data);
+  } catch (e) {
+    $('globalErr').textContent = 'Gagal menghubungi server GASBOT: ' + e.message;
+    $('globalErr').style.display = 'block';
+  }
+}
+
+function resetTimer() {
+  if (timer) clearInterval(timer);
+  const sec = Number($('auto').value);
+  if (sec > 0) timer = setInterval(() => { if ($('key').value.trim()) load(); }, sec * 1000);
+}
+
+$('refresh').onclick = load;
+$('rdate').onchange = load;
+$('statusFilter').onchange = renderMessages;
+$('auto').onchange = resetTimer;
+resetTimer();
+if ($('key').value) load();
+</script>
+</body>
+</html>

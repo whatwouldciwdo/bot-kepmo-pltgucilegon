@@ -1,5 +1,5 @@
 import os
-from datetime import date
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from secrets import compare_digest
@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 from gas_parser import parse_report
 from recap import Nomination, build_recap, next_stock_available
-from store import active_reports, process_message
+from store import active_reports, dashboard_snapshot, process_message
 import waha
 
 app = FastAPI(title="GASBOT Inbox")
@@ -177,3 +177,52 @@ def waha_groups():
         return waha.list_groups()
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(502, str(exc)) from exc
+
+
+@app.get("/dashboard/status", dependencies=[Depends(authorize)])
+def dashboard_status(report_date: date | None = None):
+    """Status koneksi, alur harian (flow), dan daftar error untuk halaman monitoring."""
+    target_date = report_date or (datetime.now().date() - timedelta(days=1))
+    waha_info = waha.session_status()
+    try:
+        with connect() as db:
+            snap = dashboard_snapshot(db, target_date)
+        pg_info = {"ok": True, "error": None}
+    except Exception as exc:
+        pg_info = {"ok": False, "error": str(exc)}
+        snap = {
+            "report_date": target_date.isoformat(),
+            "message_counts": {},
+            "active_reports": {},
+            "stock": None,
+            "day_dispatches": [],
+            "recent_dispatches": [],
+            "errors": [],
+            "recent_messages": [],
+        }
+
+    # Pemeriksaan silang antara PGN Max dan total nominasi P3BS agar anomali langsung terlihat.
+    flow_warnings = []
+    act = snap.get("active_reports") or {}
+    if "PGN" in act and "P3BS" in act:
+        try:
+            pgn_max = Decimal(act["PGN"]["metrics"]["nomination_max_bbtud"])
+            p3_nom = Nomination.from_p3bs(act["P3BS"])
+            if pgn_max != p3_nom.total:
+                flow_warnings.append(f"Max nominasi PGN ({pgn_max}) berbeda dengan total P3BS CL ({p3_nom.total})")
+        except Exception as exc:
+            flow_warnings.append(f"Gagal membandingkan PGN vs P3BS: {exc}")
+
+    return {
+        "checked_at": datetime.now().isoformat(timespec="seconds"),
+        "connections": {"postgres": pg_info, "waha": waha_info},
+        "flow_warnings": flow_warnings,
+        **snap,
+    }
+
+
+@app.get("/", response_class=HTMLResponse)
+@app.get("/dashboard", response_class=HTMLResponse)
+def dashboard_page():
+    """Halaman monitoring flow dan error GASBOT; data tetap diambil memakai X-API-Key."""
+    return (Path(__file__).parent / "dashboard.html").read_text(encoding="utf-8")

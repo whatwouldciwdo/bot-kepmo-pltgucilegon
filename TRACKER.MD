@@ -16,7 +16,7 @@ Pembaruan: 2 Desember 2026. Aturan stok (pola Priok), pembulatan 3 desimal, hari
 | T9 | Laporan HSD (fase 2) | Siap (contoh diterima) | 3 contoh pesan HSD 28–30 Nov dari KEPMO NIAGA sudah ada; dikerjakan setelah gas live. |
 
 ## Bukti uji terakhir (2 Des 2026)
-- `python -m unittest -v test_gas_parser test_samples test_app` → **19 OK** (tanpa PostgreSQL; `store.py` diuji dengan `FakeDB`).
+- `python -m unittest -v test_gas_parser test_samples test_app` → **22 OK** (mencakup halaman & API monitoring `/dashboard`, `/dashboard/status`, `/waha/groups`, `/health`).
 - `fixtures/` berisi 9 pesan asli (PGN, PHE, P3BS) dan 3 rekap manual 28–30 Nov 2026.
 - Rumus stok `next_stock_available` cocok persis dengan 3 contoh UBP Priok (39.838 → 42.041 → 37.779 BBTU).
 - `schema.sql` dan `smoke.ps1` belum dijalankan terhadap PostgreSQL di mesin ini.

@@ -29,6 +29,8 @@ Semua endpoint API memakai header `X-API-Key`. Setel `GASBOT_ALLOWED_CHATS` (ID 
 - `GET /reports?report_date=YYYY-MM-DD` — daftar semua versi laporan/nominasi pada tanggal tersebut (versi aktif lebih dulu).
 - `POST /reports/preview` dengan body `{"body": "<teks laporan>"}` — parse satu laporan PGN, PHE, atau nominasi P3BS; tidak menyimpan apa pun.
 - `POST /recap/preview` — susun pratinjau teks rekap dari teks pesan (`pgn_body` + `phe_body`, opsional `p3bs_body` / `prev_stock_available`) atau dari versi aktif di database (`report_date`); tidak mengirim apa pun.
+- `GET /` atau `GET /dashboard` — halaman monitoring alur data harian (Webhook → PGN → PHE → P3BS → Stok & Kirim), status koneksi PostgreSQL/WAHA, dan daftar pesan error (`perlu_cek`).
+- `GET /dashboard/status?report_date=YYYY-MM-DD` — API JSON untuk halaman monitoring (default tanggal H-1).
 - `GET /preview` — halaman HTML sederhana untuk mencoba pratinjau rekap dari browser (meminta `X-API-Key` di form).
 - `GET /waha/groups` — daftar grup WhatsApp beserta JID (`...@g.us`) dari session WAHA aktif (untuk menyalin ID grup uji/produksi).
 - `GET /health` — pemeriksaan kesehatan kontainer Docker (tanpa autentikasi).

@@ -56,3 +56,52 @@ def active_reports(db, report_date):
     rows = db.execute("""SELECT id, supplier, report_date, version, metrics, nomination_revision
         FROM gasbot_reports WHERE report_date=%s AND is_active""", (report_date,)).fetchall()
     return {r['supplier']: dict(r, report_date=r['report_date'].isoformat()) for r in rows}
+
+
+def dashboard_snapshot(db, report_date):
+    """Ambil ringkasan status flow harian, daftar error, pesan terbaru, dan log kirim."""
+    counts = db.execute("""SELECT status, count(*)::int AS total, max(received_at) AS last_at
+        FROM gasbot_messages GROUP BY status""").fetchall()
+    by_status = {r['status']: r['total'] for r in counts}
+    last_msg_at = max((r['last_at'] for r in counts if r['last_at']), default=None)
+
+    reports = db.execute("""SELECT r.id, r.supplier, r.report_date, r.version, r.metrics,
+            r.nomination_revision, m.received_at, m.sender
+        FROM gasbot_reports r JOIN gasbot_messages m ON m.id = r.source_message_id
+        WHERE r.report_date=%s AND r.is_active""", (report_date,)).fetchall()
+    active = {r['supplier']: r for r in reports}
+
+    stock = db.execute("""SELECT report_date, opening_bbtu, delta_bbtu, closing_bbtu, is_override, note, updated_at
+        FROM gasbot_stock_ledger WHERE report_date <= %s ORDER BY report_date DESC LIMIT 1""",
+        (report_date,)).fetchone()
+
+    dispatches = db.execute("""SELECT id, report_date, target_chat, recap_version, status, created_at
+        FROM gasbot_dispatch_log ORDER BY id DESC LIMIT 10""").fetchall()
+    day_dispatches = [d for d in dispatches if d['report_date'] == report_date]
+
+    errors = db.execute("""SELECT id, received_at, sender, parse_error,
+            raw_event->'payload'->>'body' AS body
+        FROM gasbot_messages WHERE status='perlu_cek' ORDER BY id DESC LIMIT 20""").fetchall()
+
+    recent = db.execute("""SELECT id, received_at, sender, status, parse_error, report_id,
+            left(coalesce(raw_event->'payload'->>'body', ''), 160) AS body_preview
+        FROM gasbot_messages ORDER BY id DESC LIMIT 30""").fetchall()
+
+    return {
+        'report_date': report_date.isoformat(),
+        'message_counts': {
+            'total': sum(by_status.values()),
+            'diproses': by_status.get('diproses', 0),
+            'perlu_cek': by_status.get('perlu_cek', 0),
+            'sama_dengan_aktif': by_status.get('sama_dengan_aktif', 0),
+            'bukan_laporan': by_status.get('bukan_laporan', 0),
+            'belum_diproses': by_status.get('belum_diproses', 0),
+            'last_received_at': last_msg_at.isoformat() if last_msg_at else None,
+        },
+        'active_reports': active,
+        'stock': stock,
+        'day_dispatches': day_dispatches,
+        'recent_dispatches': dispatches,
+        'errors': errors,
+        'recent_messages': recent,
+    }

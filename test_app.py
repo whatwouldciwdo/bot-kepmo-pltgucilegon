@@ -166,6 +166,35 @@ class RecapPreviewTest(unittest.TestCase):
             {'id': '1203630002@g.us', 'name': 'TEST - Laporan PHE'},
         ])
 
+    def test_dashboard_page_and_status(self):
+        html = main.dashboard_page()
+        self.assertIn('/dashboard/status', html)
+        self.assertIn('X-API-Key', html)
+        fake_snap = {
+            'report_date': '2026-11-30',
+            'message_counts': {'total': 5, 'diproses': 4, 'perlu_cek': 1},
+            'active_reports': {
+                'PGN': {'supplier': 'PGN', 'metrics': {'nomination_max_bbtud': '29.00'}},
+                'P3BS': {'supplier': 'P3BS', 'metrics': {'gsa_bbtud': '0', 'swap_bbtud': '25', 'stock_bbtud': '0'}},
+            },
+            'stock': None, 'day_dispatches': [], 'recent_dispatches': [], 'errors': [], 'recent_messages': [],
+        }
+        with mock.patch.object(main, 'connect', mock.MagicMock()), \
+                mock.patch.object(main, 'dashboard_snapshot', return_value=fake_snap), \
+                mock.patch.object(main.waha, 'session_status', return_value={'ok': True, 'session': 'bot-kepmo', 'status': 'WORKING', 'error': None}):
+            out = main.dashboard_status(date(2026, 11, 30))
+        self.assertTrue(out['connections']['postgres']['ok'])
+        self.assertTrue(out['connections']['waha']['ok'])
+        self.assertEqual(len(out['flow_warnings']), 1)  # Max PGN 29 != P3BS 25
+
+    def test_dashboard_status_handles_db_down(self):
+        with mock.patch.object(main, 'connect', side_effect=RuntimeError('connection refused')), \
+                mock.patch.object(main.waha, 'session_status', return_value={'ok': False, 'session': 'bot-kepmo', 'status': 'ERROR', 'error': 'timeout'}):
+            out = main.dashboard_status(date(2026, 11, 30))
+        self.assertFalse(out['connections']['postgres']['ok'])
+        self.assertIn('connection refused', out['connections']['postgres']['error'])
+        self.assertFalse(out['connections']['waha']['ok'])
+
 
 if __name__ == '__main__':
     unittest.main()
