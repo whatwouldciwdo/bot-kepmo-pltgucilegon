@@ -4,6 +4,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from gas_parser import parse_report
+from hsd_recap import build_hsd_recap, hsd_daily_total
 from recap import Nomination, allocate, build_recap, next_stock_available
 
 FIX = Path(__file__).parent / 'fixtures'
@@ -45,6 +46,20 @@ class RealMessageTest(unittest.TestCase):
     def test_nomination_revision(self):
         self.assertEqual(pgn('2026-11-28')['nomination_revision'], 1)
         self.assertEqual(pgn('2026-11-29')['nomination_revision'], 0)
+
+    def test_hsd_message_parse_and_recap(self):
+        hsd = parse_report(read('hsd_2026-12-09.txt'))
+        self.assertEqual((hsd['supplier'], hsd['report_date']), ('HSD', '2026-12-09'))
+        self.assertEqual(hsd['metrics'], {'regu': 'REGU A', 'aux_boiler_l': '0', 'fire_fighting_l': '3', 'edg_l': '0'})
+        self.assertEqual(hsd_daily_total(hsd), Decimal(3))
+        text, summary = build_hsd_recap(hsd, monthly_cum_l=Decimal(3), yearly_cum_l=Decimal(18057),
+                                        effective_volume_l=Decimal('1110233.08'))
+        self.assertIn('Tanggal laporan: Rabu, 9 Desember 2026', text)
+        self.assertIn('Diesel Fire Fighting Pump: 3.00 L', text)
+        self.assertIn('Pemakaian kumulatif Desember 2026: 3.00 L', text)
+        self.assertIn('Total pemakaian tahun 2026: 18,057.00 L', text)
+        self.assertIn('Total volume efektif per tanggal laporan: 1,110,233.08 L', text)
+        self.assertEqual(summary['hop_days'], '83.50')
 
 
 class RecapTest(unittest.TestCase):

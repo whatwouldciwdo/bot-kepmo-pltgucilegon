@@ -82,7 +82,8 @@
       </select>
     </div>
     <button id="refresh" type="button">Muat Ulang</button>
-    <button id="dispatch" class="sec" type="button">Kirim Uji Rekap</button>
+    <button id="dispatch" class="sec" type="button">Kirim Uji Gas</button>
+    <button id="dispatchHsd" class="sec" type="button">Cek &amp; Kirim HSD</button>
   </div>
 
   <div id="globalErr" class="alert err"></div>
@@ -162,7 +163,7 @@ function render(d) {
   // Flow 5 langkah
   const mc = d.message_counts || {};
   const act = d.active_reports || {};
-  const pgn = act.PGN, phe = act.PHE, p3 = act.P3BS;
+  const pgn = act.PGN, phe = act.PHE, p3 = act.P3BS, hsd = act.HSD;
   const st = d.stock;
   const disp = (d.day_dispatches || [])[0];
 
@@ -195,7 +196,11 @@ function render(d) {
       disp ? disp.status.toUpperCase() : (pgn && phe && p3 ? 'SIAP KIRIM' : 'MENUNGGU'),
       st ? `Stok: ${Number(st.closing_bbtu).toFixed(3)} BBTU` : 'Stok belum ada',
       (st ? `Per ${esc(st.report_date)}${st.is_override ? ' (override)' : ''}<br>` : '') +
-      (disp ? `Kirim: ${fmtTime(disp.created_at)}` : 'Belum ada log kirim tanggal ini'))
+      (disp ? `Kirim: ${fmtTime(disp.created_at)}` : 'Belum ada log kirim tanggal ini')),
+
+    stepCard('6', 'Laporan HSD', hsd ? 'ok' : 'warn', hsd ? `v${hsd.version} (${esc(hsd.metrics.regu)})` : 'BELUM MASUK',
+      hsd ? `Aux ${esc(hsd.metrics.aux_boiler_l)} / FF ${esc(hsd.metrics.fire_fighting_l)} / EDG ${esc(hsd.metrics.edg_l)} L` : 'Menunggu pesan KEPMO-NIAGA',
+      hsd ? `Masuk: ${fmtTime(hsd.received_at)}` : 'Belum ada data HSD tanggal ini')
   ].join('');
 
   // Error parsing
@@ -292,6 +297,29 @@ $('dispatch').onclick = async () => {
     const data = await res.json();
     if (!res.ok) { alert('Gagal: ' + (data.detail || res.status)); return; }
     alert('Hasil dispatch: ' + JSON.stringify(data.results || data, null, 2));
+    load();
+  } catch (e) { alert('Error: ' + e.message); }
+};
+$('dispatchHsd').onclick = async () => {
+  const key = $('key').value.trim(), rdate = $('rdate').value;
+  if (!key) { alert('Masukkan X-API-Key dulu.'); return; }
+  try {
+    const pre = await fetch('/hsd/dispatch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-API-Key': key },
+      body: JSON.stringify({ report_date: rdate, dry_run: true })
+    });
+    const pd = await pre.json();
+    if (!pre.ok) { alert('Gagal pratinjau HSD: ' + (pd.detail || pre.status)); return; }
+    if (pd.status === 'incomplete') { alert('Laporan HSD tanggal ' + rdate + ' belum masuk.'); return; }
+    if (!confirm('Data sudah sesuai? Klik OK untuk kirim ke grup Output HSD:\n\n' + pd.text)) return;
+    const res = await fetch('/hsd/dispatch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-API-Key': key },
+      body: JSON.stringify({ report_date: rdate, dry_run: false })
+    });
+    const data = await res.json();
+    alert('Hasil kirim HSD: ' + JSON.stringify(data.results || data, null, 2));
     load();
   } catch (e) { alert('Error: ' + e.message); }
 };

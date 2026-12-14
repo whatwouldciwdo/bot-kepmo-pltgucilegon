@@ -1,0 +1,6 @@
+09/12/2026
+REGU A
+
+Aux.Boiler         : 0 L 
+Diesel F.fighting  : 3 L
+EDG                : 0 L

@@ -1,4 +1,4 @@
-"""Preview ketat untuk format PGN, PHE, dan nominasi P3BS; tidak mengesahkan laporan."""
+"""Preview ketat untuk format PGN, PHE, nominasi P3BS, dan pemakaian HSD; tidak mengesahkan laporan."""
 import re
 from datetime import date, datetime
 from decimal import Decimal
@@ -15,7 +15,7 @@ FULL_MONTHS = {
 
 
 class UnknownReport(ValueError):
-    """Pesan bukan laporan PGN/PHE/P3BS (mis. obrolan biasa)."""
+    """Pesan bukan laporan PGN/PHE/P3BS/HSD (mis. obrolan biasa)."""
 
 
 class InvalidReport(ValueError):
@@ -42,14 +42,40 @@ def parse_report(body):
     pgn = re.match(r'(?:PGN )?Data Pemakaian Gas IP PLTGU Cilegon Tgl ', text, re.I)
     phe = re.match(r'(?:PHE )?Gas Sales Report ', text, re.I)
     p3bs = re.match(r'(?:Re-?\s*)?Nominasi PGN ', text, re.I)
-    if not (pgn or phe or p3bs):
+    hsd = re.match(r'\d{2}/\d{2}/\d{4} REGU [A-Z0-9]+ ', text, re.I)
+    if not (pgn or phe or p3bs or hsd):
         raise UnknownReport('Judul laporan tidak dikenali')
     try:
         if p3bs:
             return _parse_p3bs(body)
+        if hsd:
+            return _parse_hsd(text)
         return _parse_known(text, pgn, phe)
     except ValueError as exc:
         raise InvalidReport(str(exc)) from exc
+
+
+def _parse_hsd(text):
+    pattern = (rf'(\d{{2}}/\d{{2}}/\d{{4}}) (REGU [A-Z0-9]+) '
+               rf'Aux\.?\s*Boiler\s*:\s*{N}\s*L '
+               rf'Diesel\s+F\.?\s*fighting\s*:\s*{N}\s*L '
+               rf'EDG\s*:\s*{N}\s*L')
+    m = re.fullmatch(pattern, text, re.I)
+    if not m:
+        raise ValueError('Format laporan HSD berbeda dari contoh (tanggal, REGU, Aux.Boiler, Diesel F.fighting, EDG)')
+    raw_date, regu, aux, ff, edg = m.groups()
+    report_date = datetime.strptime(raw_date, '%d/%m/%Y').date()
+    return dict(
+        supplier='HSD',
+        report_date=report_date.isoformat(),
+        metrics={
+            'regu': regu.upper(),
+            'aux_boiler_l': aux.replace(',', ''),
+            'fire_fighting_l': ff.replace(',', ''),
+            'edg_l': edg.replace(',', ''),
+        },
+        status='draf',
+    )
 
 
 def _parse_p3bs(body):

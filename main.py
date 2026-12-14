@@ -14,7 +14,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
-from dispatcher import dispatch_recap
+from dispatcher import dispatch_hsd, dispatch_recap
 from gas_parser import parse_report
 from recap import Nomination, build_recap, next_stock_available
 from store import active_reports, dashboard_snapshot, process_message
@@ -222,6 +222,25 @@ def recap_dispatch(req: DispatchRequest):
         with connect() as db:
             return dispatch_recap(db, target, dry_run=req.dry_run, force=req.force,
                                   nom_cum_swap_override=req.nom_cum_swap_override)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+class HsdDispatchRequest(BaseModel):
+    report_date: date | None = None
+    dry_run: bool = False
+    force: bool = False
+    receipt_today_l: Decimal = Field(default=Decimal(0), ge=0)
+
+
+@app.post("/hsd/dispatch", dependencies=[Depends(authorize)])
+def hsd_dispatch(req: HsdDispatchRequest):
+    """Susun laporan WhatsApp HSD untuk satu tanggal lalu kirim ke GASBOT_OUTPUT_HSD_CHATS (atau dry_run)."""
+    target = req.report_date or (datetime.now().date() - timedelta(days=1))
+    try:
+        with connect() as db:
+            return dispatch_hsd(db, target, dry_run=req.dry_run, force=req.force,
+                                receipt_today_l=req.receipt_today_l)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
 

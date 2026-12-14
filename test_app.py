@@ -255,6 +255,32 @@ class DispatcherTest(unittest.TestCase):
         self.assertEqual(m_file.call_count, 1)  # hanya grup xlsx@g.us yang dapat file
         self.assertEqual([r['status'] for r in res2['results']], ['skipped_already_sent', 'skipped_already_sent'])
 
+    def test_dispatch_hsd_sends_once_and_skips_duplicate(self):
+        hsd = dict(id=9, version=1, **main.parse_report(read('hsd_2026-12-09.txt')))
+        sent_log = set()
+
+        class HsdDB:
+            def execute(self, sql, params=()):
+                s = ' '.join(sql.split())
+                if 'FROM gasbot_dispatch_log' in s:
+                    return Result([{'id': 55}] if params[:3] in sent_log else [])
+                if 'INSERT INTO gasbot_dispatch_log' in s:
+                    sent_log.add(params[:3])
+                    return Result([])
+                return Result([])
+
+        with mock.patch.dict(os.environ, {'GASBOT_OUTPUT_HSD_CHATS': 'hsd_out@g.us'}), \
+                mock.patch.object(dispatcher, 'active_reports', return_value={'HSD': hsd}), \
+                mock.patch.object(dispatcher, 'resolve_hsd_ledger', return_value=Decimal('1110233.08')), \
+                mock.patch.object(dispatcher, 'resolve_hsd_cumulatives', return_value=(Decimal(3), Decimal(18057), Decimal(0))), \
+                mock.patch.object(dispatcher.waha, 'send_text', return_value={'id': 'h1'}) as m_txt:
+            db = HsdDB()
+            r1 = dispatcher.dispatch_hsd(db, date(2026, 12, 9))
+            r2 = dispatcher.dispatch_hsd(db, date(2026, 12, 9))
+        self.assertEqual(r1['results'], [{'chat_id': 'hsd_out@g.us', 'status': 'terkirim'}])
+        self.assertEqual(r2['results'], [{'chat_id': 'hsd_out@g.us', 'status': 'skipped_already_sent'}])
+        self.assertEqual(m_txt.call_count, 1)
+
 
 if __name__ == '__main__':
     unittest.main()

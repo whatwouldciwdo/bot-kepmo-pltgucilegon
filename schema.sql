@@ -9,11 +9,11 @@ CREATE TABLE IF NOT EXISTS gasbot_messages (
     UNIQUE (session, message_id)
 );
 
--- Laporan & nominasi berversi (PGN, PHE, P3BS). Satu versi aktif per (supplier, tanggal laporan);
+-- Laporan & nominasi berversi (PGN, PHE, P3BS, HSD). Satu versi aktif per (supplier, tanggal laporan);
 -- versi lama tetap disimpan sebagai riwayat (R3).
 CREATE TABLE IF NOT EXISTS gasbot_reports (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    supplier text NOT NULL CHECK (supplier IN ('PGN', 'PHE', 'P3BS')),
+    supplier text NOT NULL CHECK (supplier IN ('PGN', 'PHE', 'P3BS', 'HSD')),
     report_date date NOT NULL,
     version integer NOT NULL CHECK (version > 0),
     metrics jsonb NOT NULL,
@@ -26,10 +26,10 @@ CREATE TABLE IF NOT EXISTS gasbot_reports (
 CREATE UNIQUE INDEX IF NOT EXISTS gasbot_reports_one_active
     ON gasbot_reports (supplier, report_date) WHERE is_active;
 
--- Jika tabel sudah terlanjur dibuat dengan CHECK lama (hanya PGN, PHE), perbarui constraint-nya.
+-- Perbarui constraint CHECK bila tabel sudah dibuat sebelumnya.
 ALTER TABLE gasbot_reports DROP CONSTRAINT IF EXISTS gasbot_reports_supplier_check;
 ALTER TABLE gasbot_reports ADD CONSTRAINT gasbot_reports_supplier_check
-    CHECK (supplier IN ('PGN', 'PHE', 'P3BS'));
+    CHECK (supplier IN ('PGN', 'PHE', 'P3BS', 'HSD'));
 
 -- Status pesan: belum_diproses, diproses, sama_dengan_aktif, bukan_laporan, perlu_cek.
 ALTER TABLE gasbot_messages ADD COLUMN IF NOT EXISTS processed_at timestamptz;
@@ -64,3 +64,19 @@ CREATE TABLE IF NOT EXISTS gasbot_dispatch_log (
     response_detail jsonb,
     created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Buku besar stok efektif HSD (dalam Liter) — Fase 2.
+CREATE TABLE IF NOT EXISTS gasbot_hsd_ledger (
+    report_date date PRIMARY KEY,
+    usage_l numeric(18, 2) NOT NULL DEFAULT 0,
+    receipt_l numeric(18, 2) NOT NULL DEFAULT 0,
+    effective_volume_l numeric(18, 2) NOT NULL,
+    is_override boolean NOT NULL DEFAULT false,
+    note text,
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- Saldo efektif awal HSD per 30 Nov 2026 dari Laporan HSD dan WA HSD - Disederhanakan.xlsx (AG35).
+INSERT INTO gasbot_hsd_ledger (report_date, usage_l, receipt_l, effective_volume_l, is_override, note)
+VALUES ('2026-11-30', 0, 0, 1110236.08, true, 'Saldo efektif 30 Nov 2026 (Excel HSD AG35)')
+ON CONFLICT (report_date) DO NOTHING;

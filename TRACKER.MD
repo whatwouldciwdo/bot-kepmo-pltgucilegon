@@ -13,10 +13,10 @@ Pembaruan: 2 Desember 2026. Aturan stok (pola Priok), pembulatan 3 desimal, hari
 | T6 | Generator rekap & workbook dashboard | Selesai (kode) | `recap.py`, `workbook_writer.py` (isi salinan `Workbook_IPCL_Gabungan_PGN_PHE_Dashboard (5).xlsx`), `POST /recap/preview`, `GET /preview`, dan monitoring `GET /dashboard`. |
 | T7 | Penjadwal 04.00 dan pengiriman | Selesai (kode) | `dispatcher.py` + `waha.send_text`/`send_file` + `POST /recap/dispatch` + tombol `Kirim Uji Rekap` di `/dashboard` + penjadwal 04.00 WIB (`GASBOT_SCHEDULER_ENABLED=true`) dengan idempotensi di `gasbot_dispatch_log`. Siap diuji di grup `TEST OUTPUT`. |
 | T8 | Persetujuan operasional | Menunggu T7 | Pilot 3 hari berturut-turut di grup uji cocok sebelum kirim ke grup produksi. |
-| T9 | Laporan HSD (fase 2) | Siap (contoh diterima) | 3 contoh pesan HSD 28–30 Nov dari KEPMO NIAGA sudah ada; dikerjakan setelah gas live. |
+| T9 | Laporan HSD (fase 2) | Selesai (kode) | Parser pesan KEPMO-NIAGA (`DD/MM/YYYY`, `REGU`, `Aux.Boiler`, `Diesel F.fighting`, `EDG`), `gasbot_hsd_ledger` (seed 30 Nov `1,110,236.08 L`, YTD base `18,054 L`), `hsd_recap.py` (sesuai `Sheet1!A44` Excel HSD), `POST /hsd/dispatch`, kartu HSD + tombol `Cek & Kirim HSD` (pratinjau sebelum kirim) di `/dashboard`. Siap diuji di grup `TEST INPUT/OUTPUT - Laporan HSD`. |
 
-## Bukti uji terakhir (2 Des 2026)
-- `python -m unittest -v test_gas_parser test_samples test_app` → **25 OK** (mencakup `dispatcher`, `waha`, `/dashboard`, `/recap/dispatch`, `P3BS`, rumus stok Priok).
+## Bukti uji terakhir (14 Des 2026)
+- `python -m unittest -v test_gas_parser test_samples test_app` → **27 OK** (mencakup parser & dispatcher Gas + HSD).
 - `fixtures/` berisi 9 pesan asli (PGN, PHE, P3BS) dan 3 rekap manual 28–30 Nov 2026.
 - Rumus stok `next_stock_available` cocok persis dengan 3 contoh UBP Priok (39.838 → 42.041 → 37.779 BBTU).
 - `schema.sql` dan `smoke.ps1` belum dijalankan terhadap PostgreSQL di mesin ini.
