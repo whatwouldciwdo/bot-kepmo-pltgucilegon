@@ -33,7 +33,13 @@ def save_report(db, message_id, report):
         VALUES (%s,%s,%s,%s,%s,%s) RETURNING id""",
         (*key, version, Jsonb(report['metrics']), report.get('nomination_revision'), message_id)).fetchone()
     _mark(db, message_id, 'diproses', row['id'])
-    return {'status': 'diproses', 'report_id': row['id'], 'version': version}
+    return {
+        'status': 'diproses',
+        'report_id': row['id'],
+        'version': version,
+        'supplier': report['supplier'],
+        'report_date': report['report_date'],
+    }
 
 
 def process_message(db, message_id, body):

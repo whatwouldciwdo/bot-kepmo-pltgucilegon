@@ -66,7 +66,9 @@ class ProcessMessageTest(unittest.TestCase):
 
     def test_versioning(self):
         body = read('pgn_2026-11-29.txt')
-        self.assertEqual(process_message(self.db, 1, body), {'status': 'diproses', 'report_id': 1, 'version': 1})
+        out1 = process_message(self.db, 1, body)
+        self.assertEqual((out1['status'], out1['report_id'], out1['version'], out1['supplier'], out1['report_date']),
+                         ('diproses', 1, 1, 'PGN', '2026-11-29'))
         # Pesan sama diteruskan ulang: tidak membuat versi baru.
         self.assertEqual(process_message(self.db, 2, body)['status'], 'sama_dengan_aktif')
         # Revisi angka: versi 2 aktif, versi 1 tetap ada sebagai riwayat.
@@ -280,6 +282,23 @@ class DispatcherTest(unittest.TestCase):
         self.assertEqual(r1['results'], [{'chat_id': 'hsd_out@g.us', 'status': 'terkirim'}])
         self.assertEqual(r2['results'], [{'chat_id': 'hsd_out@g.us', 'status': 'skipped_already_sent'}])
         self.assertEqual(m_txt.call_count, 1)
+
+    def test_webhook_auto_dispatches_hsd(self):
+        event = {
+            'event': 'message', 'session': 'bot-kepmo',
+            'payload': {'id': 'hsd-1', 'from': 'hsd_in@g.us', 'body': read('hsd_2026-12-09.txt'), 'fromMe': False},
+        }
+        fake_conn = mock.MagicMock()
+        fake_conn.__enter__.return_value.execute.return_value.fetchone.return_value = {'id': 42}
+        outcome = {'status': 'diproses', 'report_id': 7, 'version': 1, 'supplier': 'HSD', 'report_date': '2026-12-09'}
+        env = {'GASBOT_ALLOWED_CHATS': 'hsd_in@g.us', 'GASBOT_OUTPUT_HSD_CHATS': 'hsd_out@g.us'}
+        with mock.patch.dict(os.environ, env), \
+                mock.patch.object(main, 'connect', return_value=fake_conn), \
+                mock.patch.object(main, 'process_message', return_value=outcome), \
+                mock.patch.object(main, 'dispatch_hsd', return_value={'status': 'dispatched'}) as m_disp:
+            res = main.receive(event)
+        m_disp.assert_called_once_with(fake_conn.__enter__.return_value, date(2026, 12, 9))
+        self.assertEqual(res['hsd_dispatch'], {'status': 'dispatched'})
 
 
 if __name__ == '__main__':

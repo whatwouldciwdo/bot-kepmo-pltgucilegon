@@ -112,6 +112,15 @@ def receive(event: dict):
             return {"result": "duplicate"}
         db.commit()  # pesan mentah tetap tersimpan walau pemrosesan gagal
         outcome = process_message(db, saved["id"], payload.get("body"))
+        db.commit()
+        # Otomatis kirim laporan HSD begitu pesan valid dari KEPMO-NIAGA masuk.
+        auto_hsd = os.environ.get("GASBOT_HSD_AUTO_DISPATCH", "true").lower() in ("1", "true", "yes")
+        if (auto_hsd and outcome.get("status") == "diproses" and outcome.get("supplier") == "HSD"
+                and os.environ.get("GASBOT_OUTPUT_HSD_CHATS", "").strip()):
+            try:
+                outcome["hsd_dispatch"] = dispatch_hsd(db, date.fromisoformat(outcome["report_date"]))
+            except Exception:
+                log.exception("Gagal kirim otomatis HSD %s", outcome.get("report_date"))
     # Notifikasi hanya ke operator bila format pesan bermasalah; dilarang reply ke grup supplier.
     if outcome.get("status") == "perlu_cek":
         op_chat = os.environ.get("GASBOT_OPERATOR_CHAT", "").strip()
